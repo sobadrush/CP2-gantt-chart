@@ -832,7 +832,7 @@
       position: relative;
     }
 
-    /* 背景垂直網格線層 */
+    /* 背景垂直網格線層（最底層） */
     .grid-overlay {
       position: absolute;
       top: 0;
@@ -840,6 +840,16 @@
       left: var(--sidebar-width);
       pointer-events: none;
       z-index: 1;
+    }
+
+    /* 前景基準線層（置頂於所有任務條與批次總覽條上方，但低於左側凍結欄） */
+    .lines-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--sidebar-width);
+      pointer-events: none;
+      z-index: 18;
     }
 
     .grid-line-month {
@@ -1001,7 +1011,6 @@
       border-top: 2px solid var(--group-border-top);
       background: var(--group-row-bg);
       position: relative;
-      z-index: 5;
     }
 
     .gantt-group-header:first-child {
@@ -1011,7 +1020,7 @@
     .group-sidebar {
       position: sticky;
       left: 0;
-      z-index: 18;
+      z-index: 25;
       width: var(--sidebar-width);
       min-width: var(--sidebar-width);
       padding: 8px 14px 8px 12px;
@@ -1182,7 +1191,6 @@
       height: var(--row-height);
       border-bottom: 1px solid var(--border-hair);
       position: relative;
-      z-index: 3;
       background: var(--bg-surface);
       transition: background 0.12s ease;
     }
@@ -1204,7 +1212,6 @@
     .gantt-row.is-selected {
       outline: 2px solid var(--core-accent);
       outline-offset: -2px;
-      z-index: 15;
     }
 
     .gantt-row.is-dimmed {
@@ -1214,7 +1221,7 @@
     .row-sidebar {
       position: sticky;
       left: 0;
-      z-index: 16;
+      z-index: 24;
       width: var(--sidebar-width);
       min-width: var(--sidebar-width);
       padding: 0 12px 0 18px;
@@ -2571,6 +2578,9 @@
         <div class="gantt-body">
           <div class="grid-overlay" style="width:${trackWidth}px">
             ${gridHtml}
+          </div>
+          ${rowsHtml}
+          <div class="lines-overlay" style="width:${trackWidth}px">
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-line" style="left:${todayX}px"></div>
             ` : ''}
@@ -2580,7 +2590,6 @@
               </div>
             ` : ''}
           </div>
-          ${rowsHtml}
         </div>
       `;
 
