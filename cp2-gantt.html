@@ -1,0 +1,2818 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CP 2.0 專案第三階段 — 模組細部互動甘特圖</title>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --bg-header: #FAFBFD;
+      --border-hair: #E2E8F0;
+      --border-strong: #CBD5E1;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+
+      /* MASA / CP 核心高亮色系（專業鈷藍） */
+      --core-accent: #1D4ED8;
+      --core-accent-bright: #2563EB;
+      --core-grad: #1D4ED8;
+      --core-row-bg: rgba(37, 99, 235, 0.048);
+      --core-row-bg-hover: rgba(37, 99, 235, 0.088);
+      --core-border: rgba(29, 78, 216, 0.28);
+      --core-shadow: 0 1px 4px rgba(29, 78, 216, 0.22);
+
+      /* 次要關聯（前端-支付中樞） */
+      --adj-accent: #0369A1;
+      --adj-bar: #54799B;
+
+      /* 外圍協力系統模組（克制低飽和冷灰） */
+      --ext-bar: #8A9BB0;
+      --ext-bar-hover: #72859D;
+      --ext-row-hover: rgba(15, 23, 42, 0.025);
+
+      /* PMO 總覽階段色（低飽和商務莫蘭迪色階） */
+      --phase-req: #6E907B;
+      --phase-dev: #334155;
+      --phase-sit: #64748B;
+      --phase-uatq: #C2A055;
+      --phase-uatr: #8FA999;
+      --phase-deploy: #1E293B;
+      --phase-ext-test: #4E6E8E;
+      --phase-closed: #8A96A8;
+
+      /* 警示 / 變更 / 今日線 */
+      --warn-color: #B91C1C;
+      --warn-bg: #FEF2F2;
+      --warn-border: #FECACA;
+      --ghost-bg: rgba(148, 163, 184, 0.14);
+      --ghost-border: #94A3B8;
+      --today-color: #DC2626;
+      --overlap-color: #B91C1C;
+
+      /* 排版尺寸 */
+      --sidebar-width: 324px;
+      --row-height: 38px;
+      --overview-row-height: 44px;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --radius-lg: 10px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+
+      --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "SF Mono", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #0B0F17;
+      --bg-surface: #111827;
+      --bg-subtle: #1A2232;
+      --bg-header: #0F1623;
+      --border-hair: #1F2937;
+      --border-strong: #334155;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+
+      --core-accent: #3B82F6;
+      --core-accent-bright: #60A5FA;
+      --core-grad: #2563EB;
+      --core-row-bg: rgba(59, 130, 246, 0.1);
+      --core-row-bg-hover: rgba(59, 130, 246, 0.16);
+      --core-border: rgba(59, 130, 246, 0.38);
+      --core-shadow: 0 1px 8px rgba(37, 99, 235, 0.35);
+
+      --adj-accent: #38BDF8;
+      --adj-bar: #3E6080;
+
+      --ext-bar: #475569;
+      --ext-bar-hover: #5B6B82;
+      --ext-row-hover: rgba(148, 163, 184, 0.06);
+
+      --phase-req: #557360;
+      --phase-dev: #334155;
+      --phase-sit: #4B5563;
+      --phase-uatq: #A6863E;
+      --phase-uatr: #688272;
+
+      --ghost-bg: rgba(148, 163, 184, 0.12);
+      --ghost-border: #64748B;
+      --today-color: #EF4444;
+      --warn-color: #F87171;
+      --warn-bg: rgba(239, 68, 68, 0.12);
+      --warn-border: rgba(239, 68, 68, 0.3);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==================== 頂部導覽列 ==================== */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      max-width: 100%;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hair);
+      padding: 14px 24px 12px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.03);
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 9px;
+      border-radius: 6px;
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-title h1 {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-meta {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-meta a {
+      color: var(--phase-dev);
+      text-decoration: none;
+    }
+    .brand-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* 控制按鈕群 */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 31px;
+      padding: 0 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .btn.active {
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      border-color: var(--text-primary);
+    }
+
+    .btn-core {
+      border-color: var(--core-accent);
+      color: var(--core-accent);
+      background: var(--core-row-bg);
+      font-weight: 600;
+    }
+
+    .btn-core:hover {
+      background: var(--core-row-bg-hover);
+    }
+
+    .btn-core.active {
+      background: var(--core-grad);
+      color: #FFFFFF;
+      border-color: transparent;
+      box-shadow: var(--core-shadow);
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hair);
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      height: 26px;
+      padding: 0 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      font-family: var(--font-sans);
+    }
+
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    /* 第二列工具列（篩選、搜尋、日期基準） */
+    .toolbar-row {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-surface);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      user-select: none;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+      font-weight: 600;
+    }
+
+    .chip-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: 0.4;
+    }
+
+    .chip.active .chip-dot {
+      opacity: 1;
+    }
+
+    .search-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input {
+      height: 29px;
+      width: 195px;
+      padding: 0 26px 0 28px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-header);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .search-input:focus {
+      border-color: var(--core-accent);
+      background: var(--bg-surface);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 9px;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 12px;
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 6px;
+      border: none;
+      background: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 13px;
+      display: none;
+    }
+
+    .date-picker-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .date-picker-wrap input[type="date"] {
+      height: 28px;
+      padding: 0 7px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-header);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+    }
+
+    /* ==================== 主內容區域 ==================== */
+    .main-container {
+      padding: 16px 24px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* ==================== MASA / CP 專屬戰情摘要卡 ==================== */
+    .focus-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .focus-panel::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+      background: var(--core-accent);
+    }
+
+    .focus-header {
+      padding: 11px 18px 11px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hair);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .focus-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .focus-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--core-accent);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .focus-subtitle {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .focus-body {
+      padding: 14px 20px 16px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .focus-panel.collapsed .focus-body {
+      display: none;
+    }
+
+    @media (max-width: 1100px) {
+      .focus-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .focus-card {
+      background: var(--bg-header);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .focus-card:hover {
+      border-color: var(--core-border);
+      transform: translateY(-1px);
+    }
+
+    .focus-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .focus-card-name {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .focus-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--core-row-bg);
+      color: var(--core-accent);
+      border: 1px solid var(--core-border);
+    }
+
+    .focus-pill.warn {
+      background: var(--warn-bg);
+      color: var(--warn-color);
+      border-color: rgba(201, 42, 42, 0.35);
+    }
+
+    .focus-timeline-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .focus-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 9px;
+      border-radius: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .focus-slot:hover {
+      border-color: var(--core-accent);
+      background: var(--core-row-bg);
+    }
+
+    .focus-slot-left {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .batch-tag {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      flex-shrink: 0;
+    }
+
+    .focus-slot-dates {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .focus-slot-status {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+
+    .status-active {
+      background: var(--core-row-bg-hover);
+      color: var(--core-accent);
+    }
+
+    .status-done {
+      background: rgba(22, 163, 74, 0.1);
+      color: #15803D;
+    }
+
+    [data-theme="dark"] .status-done {
+      color: #4ADE80;
+    }
+
+    .status-upcoming {
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+
+    .focus-alert-note {
+      font-size: 11px;
+      color: var(--warn-color);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      padding: 6px 9px;
+      border-radius: 6px;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      line-height: 1.45;
+    }
+
+    /* ==================== 圖例與批次摘要列 ==================== */
+    .legend-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .legend-items {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .legend-swatch.ghost {
+      background: var(--ghost-bg);
+      border: 1.5px dashed var(--ghost-border);
+    }
+
+    .legend-swatch.diamond {
+      width: 9px;
+      height: 9px;
+      transform: rotate(45deg);
+      border-radius: 1px;
+      background: #334155;
+    }
+
+    .legend-swatch.today {
+      width: 2px;
+      height: 13px;
+      background: var(--today-color);
+      border-radius: 1px;
+    }
+
+    /* ==================== 甘特圖主容器 ==================== */
+    .gantt-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .gantt-viewport {
+      position: relative;
+      overflow-x: auto;
+      overflow-y: visible;
+      cursor: grab;
+      scrollbar-width: thin;
+      scrollbar-color: var(--border-strong) transparent;
+    }
+
+    .gantt-viewport.dragging {
+      cursor: grabbing;
+      user-select: none;
+    }
+
+    .gantt-canvas {
+      position: relative;
+      min-width: 100%;
+    }
+
+    /* 時間軸表頭（凍結於頂部） */
+    .gantt-header {
+      display: flex;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: var(--bg-header);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .gantt-corner {
+      position: sticky;
+      left: 0;
+      z-index: 35;
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      padding: 10px 16px;
+      background: var(--bg-header);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .gantt-corner-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .gantt-corner-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+    }
+
+    .timeline-header {
+      position: relative;
+      flex-shrink: 0;
+      background: var(--bg-header);
+    }
+
+    .year-row {
+      position: relative;
+      height: 24px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .year-cell {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      border-right: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .year-cell-label {
+      position: sticky;
+      left: calc(var(--sidebar-width) + 12px);
+      white-space: nowrap;
+    }
+
+    .month-row {
+      position: relative;
+      height: 28px;
+    }
+
+    .month-cell {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border-right: 1px solid var(--border-hair);
+    }
+
+    .month-cell.is-current-month {
+      background: rgba(224, 49, 49, 0.08);
+      color: var(--today-color);
+      font-weight: 700;
+    }
+
+    /* ==================== 甘特圖列結構 ==================== */
+    .gantt-body {
+      position: relative;
+    }
+
+    /* 背景垂直網格線層 */
+    .grid-overlay {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: var(--sidebar-width);
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .grid-line-month {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-hair);
+    }
+
+    .grid-line-week {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: var(--border-hair);
+      opacity: 0.45;
+    }
+
+    .grid-line-year {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--border-strong);
+    }
+
+    /* 今日參考線 */
+    .today-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--today-color);
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .today-badge {
+      position: absolute;
+      top: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--today-color);
+      color: #FFF;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      z-index: 28;
+    }
+
+    .today-header-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 1.5px;
+      background: var(--today-color);
+      pointer-events: none;
+      z-index: 26;
+    }
+
+    /* 批次群組標題列 */
+    .gantt-group-header {
+      display: flex;
+      align-items: stretch;
+      min-height: 46px;
+      border-bottom: 1px solid var(--border-strong);
+      border-top: 1px solid var(--border-hair);
+      background: var(--bg-subtle);
+      position: relative;
+      z-index: 5;
+    }
+
+    .gantt-group-header:first-child {
+      border-top: none;
+    }
+
+    .group-sidebar {
+      position: sticky;
+      left: 0;
+      z-index: 18;
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      padding: 8px 14px;
+      background: var(--bg-subtle);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .group-sidebar:hover {
+      filter: brightness(0.97);
+    }
+
+    [data-theme="dark"] .group-sidebar:hover {
+      filter: brightness(1.12);
+    }
+
+    .chevron {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .gantt-group-header.collapsed .chevron {
+      transform: rotate(-90deg);
+    }
+
+    .group-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .group-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .group-code {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #FFF;
+      padding: 2px 7px;
+      border-radius: 4px;
+      background: #334155;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .group-code.batch-34 {
+      background: #64748B;
+    }
+
+    .group-code.batch-global {
+      background: #1E293B;
+    }
+
+    .group-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .group-desc {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 1px;
+    }
+
+    /* 群組右側：PMO 總覽時間條（精準還原專案管理部視角） */
+    .group-track {
+      position: relative;
+      flex-shrink: 0;
+      height: 46px;
+    }
+
+    .pmo-bar {
+      position: absolute;
+      top: 7px;
+      height: 22px;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      color: #FFFFFF;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: filter 0.14s ease, transform 0.14s ease;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .pmo-bar:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      z-index: 12;
+    }
+
+    .pmo-bar.phase-uatq {
+      color: #FFFFFF;
+    }
+
+    .pmo-sub-band {
+      position: absolute;
+      top: 31px;
+      height: 11px;
+      border-radius: 3px;
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(23, 25, 30, 0.16),
+        rgba(23, 25, 30, 0.16) 4px,
+        rgba(23, 25, 30, 0.05) 4px,
+        rgba(23, 25, 30, 0.05) 8px
+      );
+      border: 1px solid rgba(23, 25, 30, 0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    [data-theme="dark"] .pmo-sub-band {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.15),
+        rgba(255, 255, 255, 0.15) 4px,
+        rgba(255, 255, 255, 0.04) 4px,
+        rgba(255, 255, 255, 0.04) 8px
+      );
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    /* ==================== 細部模組任務列 ==================== */
+    .gantt-row {
+      display: flex;
+      align-items: stretch;
+      height: var(--row-height);
+      border-bottom: 1px solid var(--border-hair);
+      position: relative;
+      z-index: 3;
+      background: var(--bg-surface);
+      transition: background 0.12s ease;
+    }
+
+    .gantt-row:hover {
+      background: var(--ext-row-hover);
+    }
+
+    /* 核心 MASA / CP 專屬整列高亮 */
+    .gantt-row.is-core {
+      background: var(--core-row-bg);
+      height: 44px;
+    }
+
+    .gantt-row.is-core:hover {
+      background: var(--core-row-bg-hover);
+    }
+
+    .gantt-row.is-selected {
+      outline: 2px solid var(--core-accent);
+      outline-offset: -2px;
+      z-index: 15;
+    }
+
+    .gantt-row.is-dimmed {
+      opacity: 0.32;
+    }
+
+    .row-sidebar {
+      position: sticky;
+      left: 0;
+      z-index: 16;
+      width: var(--sidebar-width);
+      min-width: var(--sidebar-width);
+      padding: 0 12px 0 18px;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+    }
+
+    .gantt-row:hover .row-sidebar {
+      background: color-mix(in srgb, var(--bg-surface) 92%, var(--ext-bar) 8%);
+    }
+
+    .gantt-row.is-core .row-sidebar {
+      background: color-mix(in srgb, var(--bg-surface) 93%, var(--core-accent-bright) 7%);
+      border-left: 3px solid var(--core-accent);
+      padding-left: 15px;
+    }
+
+    .gantt-row.is-core:hover .row-sidebar {
+      background: color-mix(in srgb, var(--bg-surface) 88%, var(--core-accent-bright) 12%);
+    }
+
+    .row-label-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .row-name {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gantt-row.is-core .row-name {
+      font-weight: 700;
+      color: var(--core-accent);
+    }
+
+    .core-star {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--core-row-bg-hover);
+      color: var(--core-accent);
+      border: 1px solid var(--core-border);
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    .adj-tag {
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+      font-size: 9.5px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    .row-sub-tag {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-meta-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .delta-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
+    [data-theme="dark"] .delta-badge {
+      background: rgba(245, 158, 11, 0.14);
+      color: #FCD34D;
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .risk-badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--warn-bg);
+      color: var(--warn-color);
+      border: 1px solid var(--warn-border);
+    }
+
+    .row-track {
+      position: relative;
+      flex-shrink: 0;
+      height: 100%;
+    }
+
+    /* 細部時間條 */
+    .task-bar {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 22px;
+      border-radius: 5px;
+      background: var(--ext-bar);
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      padding: 0 8px;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      z-index: 6;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, filter 0.14s ease;
+    }
+
+    .task-bar:hover {
+      transform: translateY(calc(-50% - 1px));
+      filter: brightness(1.08);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+      z-index: 14;
+    }
+
+    .task-bar.bar-core {
+      height: 26px;
+      background: var(--core-grad);
+      box-shadow: var(--core-shadow);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      font-size: 11px;
+      font-weight: 600;
+      z-index: 9;
+    }
+
+    .task-bar.bar-core:hover {
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.32);
+    }
+
+    .task-bar.bar-adjacent {
+      background: var(--adj-bar);
+      height: 22px;
+    }
+
+    .task-bar.bar-risk {
+      border: 1.5px solid var(--warn-color);
+      box-shadow: none;
+    }
+
+    .task-bar.bar-phase-req { background: var(--phase-req); }
+    .task-bar.bar-phase-sit { background: var(--phase-sit); }
+    .task-bar.bar-phase-uatq { background: var(--phase-uatq); color: #FFFFFF; }
+    .task-bar.bar-phase-uatr { background: var(--phase-uatr); }
+    .task-bar.bar-phase-ext { background: var(--phase-ext-test); }
+    .task-bar.bar-phase-closed { background: var(--phase-closed); }
+
+    .task-bar-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+    }
+
+    /* 外側日期浮動文字（當條太短無法容納文字時顯示在右側） */
+    .bar-outside-label {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      pointer-events: none;
+      z-index: 5;
+      padding-left: 7px;
+    }
+
+    .gantt-row.is-core .bar-outside-label {
+      color: var(--core-accent);
+      font-weight: 700;
+    }
+
+    /* 原訂時程幽靈條（變更對照） */
+    .ghost-bar {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      height: 20px;
+      border-radius: 4px;
+      background: var(--ghost-bg);
+      border: 1.5px dashed var(--ghost-border);
+      z-index: 4;
+      pointer-events: auto;
+      cursor: help;
+    }
+
+    .ghost-connector {
+      position: absolute;
+      top: 50%;
+      height: 1.5px;
+      border-top: 1.5px dashed var(--warn-color);
+      z-index: 3;
+      pointer-events: none;
+      opacity: 0.7;
+    }
+
+    /* 里程碑菱形 */
+    .milestone-wrap {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .milestone-diamond {
+      width: 11px;
+      height: 11px;
+      transform: rotate(45deg);
+      background: #334155;
+      border: 2px solid var(--bg-surface);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+      flex-shrink: 0;
+    }
+
+    .milestone-diamond.ms-go-live {
+      background: var(--core-accent);
+      width: 13px;
+      height: 13px;
+      box-shadow: 0 0 0 3px var(--core-row-bg-hover);
+    }
+
+    .milestone-label {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      padding: 1px 5px;
+      border-radius: 4px;
+      border: 1px solid var(--border-hair);
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+
+    /* 系統開發建置區間背景微光底框（讓使用者對照 PMO 原圖粗糙藍條 vs 展開後各模組） */
+    .dev-window-backdrop {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(51, 65, 85, 0.025);
+      border-left: 1px dashed rgba(100, 116, 139, 0.28);
+      border-right: 1px dashed rgba(100, 116, 139, 0.28);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    /* ==================== 浮動 Tooltip ==================== */
+    .tooltip {
+      position: fixed;
+      z-index: 100;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 11px 14px;
+      min-width: 240px;
+      max-width: 340px;
+      box-shadow: var(--shadow-float);
+      color: var(--text-primary);
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .tooltip-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .tooltip-grid {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 4px 10px;
+      font-size: 11.5px;
+    }
+
+    .tooltip-key {
+      color: var(--text-muted);
+    }
+
+    .tooltip-val {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .tooltip-note {
+      margin-top: 7px;
+      padding-top: 7px;
+      border-top: 1px solid var(--border-hair);
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .tooltip-note.warn {
+      color: var(--warn-color);
+      font-weight: 600;
+    }
+
+    /* ==================== 底部批次對照摘要 & 點擊詳情抽屜 ==================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 1100px) {
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .batch-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .batch-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .batch-card-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-primary);
+    }
+
+    .batch-card-dates {
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .inspector-bar {
+      position: fixed;
+      bottom: 16px;
+      right: 24px;
+      z-index: 80;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--core-accent);
+      border-radius: 12px;
+      padding: 14px 18px;
+      width: 390px;
+      max-width: calc(100vw - 32px);
+      box-shadow: var(--shadow-float);
+      display: none;
+    }
+
+    .inspector-bar.open {
+      display: block;
+      animation: slideUp 0.18s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .inspector-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .inspector-close {
+      border: none;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .inspector-peers {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border-hair);
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .peer-item {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      padding: 3px 0;
+      color: var(--text-secondary);
+    }
+
+    .peer-item.peer-core {
+      color: var(--core-accent);
+      font-weight: 700;
+    }
+
+    /* 列印優化 */
+    @media print {
+      .topbar-actions, .toolbar-row, .inspector-bar { display: none !important; }
+      body { background: #FFF; }
+      .gantt-viewport { overflow: visible; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== 頂部導覽與控制列 ==================== -->
+    <header class="topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <div class="brand-badge">CP 2.0</div>
+          <div class="brand-title">
+            <h1>第三階段專案時程與各模組開發甘特圖</h1>
+            <div class="brand-meta">
+              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10 · 2026-11-26 更新）</span>
+              <span>|</span>
+              <span>時間跨度：<strong class="mono">2026/07/01 ~ 2027/09/30</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="btnOnlyCore" class="btn btn-core" title="僅顯示 MASA-CP、前端-CP、MASA/SSO-支付中樞 相關開發與里程碑">
+            ● 只看 MASA / CP
+          </button>
+          <button id="btnOnlyChanged" class="btn" title="僅顯示 Confluence 表格中有刪除線／黃底異動的項目">
+            僅看異動/展延
+          </button>
+          <div class="segmented" id="zoomGroup" title="切換時間軸縮放密度">
+            <button data-zoom="compact">全貌</button>
+            <button data-zoom="normal" class="active">標準</button>
+            <button data-zoom="detail">細部</button>
+          </div>
+          <button id="btnToggleAll" class="btn">全部收合</button>
+          <button id="btnScrollToday" class="btn">捲至基準日</button>
+          <button id="btnTheme" class="btn" title="切換亮色／深色主題">深色模式</button>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <div class="filter-group">
+          <span class="filter-label">批次：</span>
+          <span class="chip active" data-batch="3-1"><span class="chip-dot" style="background:#334155"></span>3-1 保障總覽</span>
+          <span class="chip active" data-batch="3-2"><span class="chip-dot" style="background:#1D4ED8"></span>3-2 ILP契變/RECON</span>
+          <span class="chip active" data-batch="3-3"><span class="chip-dot" style="background:#475569"></span>3-3 SSO/外溢/會員</span>
+          <span class="chip active" data-batch="3-4"><span class="chip-dot" style="background:#64748B"></span>3-4 雙因子等13項</span>
+          <span class="chip active" data-batch="global"><span class="chip-dot" style="background:#0F172A"></span>全專案整合上線</span>
+        </div>
+
+        <div class="filter-group">
+          <label class="chip active" id="chipGhost" title="以虛線幽靈條對照原訂時程">
+            <input type="checkbox" id="chkGhost" checked style="display:none" />
+            <span>原訂時程對照</span>
+          </label>
+          <label class="chip active" id="chipSortCore" title="將 MASA / CP 核心模組置頂於各批次最上方">
+            <input type="checkbox" id="chkSortCore" checked style="display:none" />
+            <span>MASA/CP 置頂</span>
+          </label>
+          <label class="chip active" id="chipPhaseRows" title="在展開的批次內顯示需求/SIT/UAT/上線列">
+            <input type="checkbox" id="chkPhaseRows" checked style="display:none" />
+            <span>含 SIT/UAT 列</span>
+          </label>
+
+          <div class="date-picker-wrap">
+            <span>基準日</span>
+            <input type="date" id="todayInput" value="2026-11-27" />
+          </div>
+
+          <div class="search-wrap">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="searchInput" class="search-input" placeholder="搜尋模組（如 EDW、MASA）" />
+            <button id="searchClear" class="search-clear" title="清除">✕</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== 主工作區 ==================== -->
+    <main class="main-container">
+      <!-- MASA / CP 專屬戰情總覽 -->
+      <section class="focus-panel" id="focusPanel">
+        <div class="focus-header" id="focusToggle">
+          <div class="focus-header-left">
+            <span class="focus-title">MASA / CP 核心開發時程總覽</span>
+            <span class="focus-subtitle">快速掌握最直接相關的三條主線（點擊任一時段直接定位並高亮甘特圖）</span>
+          </div>
+          <span class="btn" style="height:24px;font-size:11px;pointer-events:none" id="focusToggleLabel">收合面板</span>
+        </div>
+        <div class="focus-body" id="focusBody">
+          <!-- JS 動態渲染 -->
+        </div>
+      </section>
+
+      <!-- 圖例說明 -->
+      <div class="legend-bar">
+        <div class="legend-items">
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--core-grad)"></span><strong>MASA / CP 直接相關（高亮）</strong></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--adj-bar)"></span>支付中樞前端（關聯）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--ext-bar)"></span>外圍協力系統模組</span>
+          <span class="legend-item"><span class="legend-swatch ghost"></span>原訂時程（已調整/展延）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--phase-dev)"></span>PMO 總覽開發建置窗口</span>
+          <span class="legend-item"><span class="legend-swatch diamond"></span>上線里程碑</span>
+          <span class="legend-item"><span class="legend-swatch today"></span>基準日參考線</span>
+        </div>
+        <div style="font-size:11px;color:var(--text-muted)">
+          按住甘特圖可左右拖曳捲動；點擊任一模組列可檢視同期並行開發系統
+        </div>
+      </div>
+
+      <!-- 甘特圖主畫布 -->
+      <section class="gantt-card">
+        <div class="gantt-viewport" id="ganttViewport">
+          <div class="gantt-canvas" id="ganttCanvas">
+            <!-- JS 動態渲染 Header + Body -->
+          </div>
+        </div>
+      </section>
+
+      <!-- 專案管理部批次功能對照摘要卡 -->
+      <section class="summary-grid" id="summaryGrid">
+        <!-- JS 動態渲染 -->
+      </section>
+    </main>
+  </div>
+
+  <!-- 浮動精密 Tooltip -->
+  <div class="tooltip" id="tooltip"></div>
+
+  <!-- 點擊模組後的同期並行檢視器 -->
+  <aside class="inspector-bar" id="inspectorBar">
+    <div class="inspector-head">
+      <div>
+        <div style="font-weight:700;font-size:13.5px" id="inspTitle"></div>
+        <div style="font-size:11px;color:var(--text-muted)" id="inspSub"></div>
+      </div>
+      <button class="inspector-close" id="inspClose" title="關閉">✕</button>
+    </div>
+    <div id="inspBody" style="font-size:12px"></div>
+    <div class="inspector-peers" id="inspPeers"></div>
+  </aside>
+
+  <script>
+    // =========================================================================
+    // 1. 完整專案資料模型（精準對齊 Confluence I046 v10 與專案管理部甘特圖）
+    // =========================================================================
+    const TIMELINE_START = '2026-07-01';
+    const TIMELINE_END   = '2027-10-15';
+
+    const BATCHES = [
+      {
+        id: '3-1',
+        code: '3-1',
+        name: '保障總覽（含隱藏保單）／理賠試算',
+        pmoNote: '搭配 PCNA 2.0 專案',
+        targetGoLive: '2027-06-19',
+        devWindow: { start: '2026-08-31', end: '2026-10-22' },
+        pmoPhases: [
+          { label: '需求分析', start: '2026-07-15', end: '2026-08-30', type: 'req' },
+          { label: '系統開發建置（總覽）', start: '2026-08-31', end: '2026-10-22', type: 'dev' },
+          { label: 'SIT (5週)', start: '2026-10-27', end: '2026-11-27', type: 'sit' },
+          { label: 'UAT(Q)', start: '2026-11-30', end: '2027-03-11', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-03-12', end: '2027-06-11', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '壓力測試 / 黑白箱 (3/12~5/24)', start: '2027-03-12', end: '2027-05-24' }
+        ],
+        milestones: [
+          { label: '6/19 上線(P)', date: '2027-06-19', goLive: false }
+        ],
+        tasks: [
+          { id: '31-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-07-15', end: '2026-08-30' },
+          { id: '31-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-09-01', end: '2026-10-07', note: '3-1 保障總覽後端核心服務開發' },
+          { id: '31-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-09-09', end: '2026-10-22', note: '3-1 保障總覽前端頁面開發（比 MASA-CP 晚 8 天啟動）' },
+          { id: '31-code', name: '數位埋CODE', category: 'dev', role: 'ext', start: '2026-10-22', end: '2026-10-23', note: '前端完成後收尾埋碼（2 天）' },
+          { id: '31-sit', name: 'SIT', sub: '5週', category: 'phase', phaseType: 'sit', start: '2026-10-27', end: '2026-11-27' },
+          { id: '31-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2026-11-30', end: '2027-03-11' },
+          { id: '31-uatr', name: 'UAT(R)', sub: '含 3/12~5/24 壓測/黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-03-12', end: '2027-06-11' },
+          { id: '31-p', name: '上線(P)', category: 'milestone', date: '2027-06-19', note: 'PMO 圖標示 6/18 佈署、Target 6/19 上線' }
+        ]
+      },
+      {
+        id: '3-2',
+        code: '3-2',
+        name: 'ILP 契變項目／契變進度查詢 + RECON REPORT',
+        pmoNote: 'ILP契約變更(One Step)／傳統型契約變更／Recon Report',
+        targetGoLive: '2027-06-19',
+        devWindow: { start: '2026-08-19', end: '2026-12-18' },
+        pmoPhases: [
+          { label: '需求分析', start: '2026-07-01', end: '2026-08-18', type: 'req' },
+          { label: '系統開發建置（總覽 · 14個模組細節見下方）', start: '2026-08-19', end: '2026-12-18', type: 'dev' },
+          { label: 'SIT', start: '2026-12-21', end: '2027-01-22', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-01-25', end: '2027-05-07', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-05-10', end: '2027-06-11', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '壓力測試 / 黑白箱 (4/1~5/6)', start: '2027-04-01', end: '2027-05-06' }
+        ],
+        milestones: [
+          { label: '6/19 上線(P)', date: '2027-06-19', goLive: false }
+        ],
+        tasks: [
+          { id: '32-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-07-01', end: '2026-08-18' },
+          { id: '32-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-10-18', end: '2026-12-16', note: '結束隔天（12/17）立即無縫銜接 3-3 MASA-CP！' },
+          { id: '32-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-10-23', end: '2026-12-18', note: '與 3-3 前端-CP（12/16 起）重疊 3 天' },
+          { id: '32-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', start: '2026-10-02', end: '2026-12-03', origStart: '2026-10-02', origEnd: '2026-11-16', changed: true, note: '原訂 10/2~11/16，展延至 12/3（+17天）；已與 3-3 支付中樞（11/17 起）重疊 17 天！' },
+          { id: '32-fe-pay', name: '前端-支付中樞', category: 'dev', role: 'adjacent', start: '2026-10-23', end: '2026-12-18', note: '與前端-CP 完全同步開發' },
+          { id: '32-pqm', name: 'PQM', category: 'dev', role: 'ext', start: '2026-08-19', end: '2026-10-16' },
+          { id: '32-cd-1', name: 'CD', sub: '溢繳退費', category: 'dev', role: 'ext', start: '2026-09-02', end: '2026-11-13', origStart: '2026-09-02', origEnd: '2026-10-16', changed: true, note: '原訂 9/2~10/16，展延至 11/13（+28天）' },
+          { id: '32-cd-2', name: 'CD', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-09-24', end: '2026-10-16', changed: true, note: 'Confluence 黃底標記更新項目' },
+          { id: '32-crm', name: 'CRM', category: 'dev', role: 'ext', start: '2026-09-04', end: '2026-10-16' },
+          { id: '32-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-09-19', end: '2026-09-22' },
+          { id: '32-bp', name: 'BP', category: 'dev', role: 'ext', start: '2026-09-21', end: '2026-10-16' },
+          { id: '32-cesidp', name: 'CESIDP', category: 'dev', role: 'ext', start: '2026-09-21', end: '2026-11-27', origStart: '2026-09-21', origEnd: '2026-10-16', changed: true, note: '原訂 9/21~10/16，展延至 11/27（+42天）；與 MASA-CP 開發重疊至 11/27' },
+          { id: '32-pm-1', name: 'PM', sub: 'ILP契變', category: 'dev', role: 'ext', start: '2026-09-23', end: '2026-10-16', changed: true, note: 'Confluence 黃底標記更新項目' },
+          { id: '32-pm-2', name: 'PM', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-09-24', end: '2026-10-23', changed: true, note: 'Confluence 黃底標記更新項目' },
+          { id: '32-edw', name: 'EDW', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-10-16', end: '2026-12-31', origStart: '2026-10-02', origEnd: '2026-12-02', changed: true, risk: '跨入SIT', note: '原訂 10/2~12/2，延後至 10/16~12/31（+29天），已超出 12/21 SIT 起始日 11 天！' },
+          { id: '32-code', name: '數位埋CODE', category: 'dev', role: 'ext', start: '2026-11-30', end: '2026-12-18' },
+          { id: '32-tps', name: 'TPS', category: 'dev', role: 'ext', start: '2027-03-22', end: '2027-04-07', origStart: '2026-10-05', origEnd: '2026-10-16', changed: true, risk: '落入UAT(Q)', note: '原訂 2026/10/5~10/16，大幅移至 2027/3/22~4/7（+173天），落入 3-2 UAT(Q) 與壓測期！' },
+          { id: '32-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2026-12-21', end: '2027-01-22' },
+          { id: '32-uatq', name: 'UAT(Q)', sub: '含 4/1~5/6 壓測/黑白箱', category: 'phase', phaseType: 'uatq', start: '2027-01-25', end: '2027-05-07' },
+          { id: '32-uatr', name: 'UAT(R)', category: 'phase', phaseType: 'uatr', start: '2027-05-10', end: '2027-06-11' },
+          { id: '32-p', name: '上線(P)', category: 'milestone', date: '2027-06-19', note: 'PMO 圖標示 6/18 佈署、Target 6/19 上線' }
+        ]
+      },
+      {
+        id: '3-3',
+        code: '3-3',
+        name: 'SSO + 外溢專區 + 尊榮臻鑽會員 + 維運 + 對齊CP1.0',
+        pmoNote: '外溢專區／會員專區(尊榮臻鑽會員)／通知中心／SSO補強／後台維運',
+        targetGoLive: '2027-07-30',
+        devWindow: { start: '2026-10-28', end: '2027-03-03' },
+        pmoPhases: [
+          { label: '需求分析', start: '2026-09-14', end: '2026-10-30', type: 'req' },
+          { label: '系統開發建置（總覽 · 12個模組細節見下方）', start: '2026-10-31', end: '2027-03-03', type: 'dev' },
+          { label: 'SIT (4週)', start: '2027-03-04', end: '2027-03-31', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-04-01', end: '2027-06-28', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-06-29', end: '2027-07-27', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '壓力測試 / 黑白箱 (5/1~6/28)', start: '2027-05-01', end: '2027-06-28' }
+        ],
+        milestones: [
+          { label: '7/30 上線(P)', date: '2027-07-30', goLive: false }
+        ],
+        tasks: [
+          { id: '33-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-09-14', end: '2026-10-30' },
+          { id: '33-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-12-17', end: '2027-02-17', note: '緊接 3-2 MASA-CP（12/16 結束）零緩衝開工，共 63 天（含農曆春節期間）' },
+          { id: '33-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-12-16', end: '2027-03-03', note: '比 3-2 前端-CP 提前 3 天啟動，一路開發至 3/3 SIT 前夕（78 天）' },
+          { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
+          { id: '33-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-10-28', end: '2027-01-13' },
+          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'ext', start: '2026-11-02', end: '2027-01-25' },
+          { id: '33-club', name: '聚樂部', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-14' },
+          { id: '33-icompass', name: '團險iCompass', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-11-30' },
+          { id: '33-ec', name: '網投', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-07' },
+          { id: '33-edw', name: 'EDW', category: 'dev', role: 'ext', start: '2026-12-03', end: '2027-01-15' },
+          { id: '33-bp', name: 'BP', category: 'dev', role: 'ext', start: '2027-01-01', end: '2027-01-15' },
+          { id: '33-crm', name: 'CRM', category: 'dev', role: 'ext', start: '2027-01-06', end: '2027-01-14' },
+          { id: '33-code', name: '數位埋CODE', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-26' },
+          { id: '33-sit', name: 'SIT', sub: '4週', category: 'phase', phaseType: 'sit', start: '2027-03-04', end: '2027-03-31' },
+          { id: '33-uatq', name: 'UAT(Q)', sub: '含 5/1~6/28 壓測/黑白箱', category: 'phase', phaseType: 'uatq', start: '2027-04-01', end: '2027-06-28' },
+          { id: '33-uatr', name: 'UAT(R)', category: 'phase', phaseType: 'uatr', start: '2027-06-29', end: '2027-07-27' },
+          { id: '33-p', name: '上線(P)', category: 'milestone', date: '2027-07-30', note: 'Target 7/30 上線' }
+        ]
+      },
+      {
+        id: '3-4',
+        code: '3-4',
+        name: '雙因子驗證／募集中基金／SUFIA／便捷服務網址等 13 項',
+        pmoNote: '來源：專案管理部總覽圖（Confluence 尚未展開模組細項）',
+        targetGoLive: '2027-09-01',
+        devWindow: { start: '2027-03-13', end: '2027-05-31' },
+        pmoPhases: [
+          { label: '需求分析', start: '2027-02-22', end: '2027-03-12', type: 'req' },
+          { label: '系統開發建置（待補細項）', start: '2027-03-13', end: '2027-05-31', type: 'dev' },
+          { label: 'SIT', start: '2027-06-01', end: '2027-06-18', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-06-19', end: '2027-07-30', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-07-31', end: '2027-08-31', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '黑白箱 (8/2~8/13)', start: '2027-08-02', end: '2027-08-13' }
+        ],
+        milestones: [
+          { label: '9/1 Target 上線', date: '2027-09-01', goLive: true }
+        ],
+        tasks: [
+          { id: '34-req', name: '需求分析及規格', category: 'phase', phaseType: 'req', start: '2027-02-22', end: '2027-03-12' },
+          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
+          { id: '34-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-06-01', end: '2027-06-18' },
+          { id: '34-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-06-19', end: '2027-07-30' },
+          { id: '34-uatr', name: 'UAT(R)', sub: '含 8/2~8/13 黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-07-31', end: '2027-08-31' }
+        ]
+      },
+      {
+        id: 'global',
+        code: '全案',
+        name: '全專案整合驗證與正式對外開放',
+        pmoNote: '易用性測試 → 封測 → 2027/9/1 對外開放',
+        targetGoLive: '2027-09-01',
+        pmoPhases: [
+          { label: '易用性測試', start: '2027-06-01', end: '2027-07-31', type: 'ext' },
+          { label: '封測', start: '2027-08-01', end: '2027-08-31', type: 'closed' }
+        ],
+        subBands: [],
+        milestones: [
+          { label: '2027/9/1 對外開放', date: '2027-09-01', goLive: true }
+        ],
+        tasks: [
+          { id: 'gl-usability', name: '易用性測試', category: 'phase', phaseType: 'ext', start: '2027-06-01', end: '2027-07-31' },
+          { id: 'gl-closed', name: '封測與佈署作業', category: 'phase', phaseType: 'closed', start: '2027-08-01', end: '2027-08-31' },
+          { id: 'gl-open', name: '正式對外上線（3-1 / 3-2 / 3-3 / 3-4）', category: 'milestone', date: '2027-09-01', goLive: true, note: '全批次正式對外開放上線日' }
+        ]
+      }
+    ];
+
+    // MASA / CP 戰情卡片定義
+    const CORE_TRACKS = [
+      {
+        key: 'MASA-CP',
+        title: 'MASA-CP 後端核心',
+        taskIds: ['31-masa-cp', '32-masa-cp', '33-masa-cp'],
+        alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝無縫銜接；3-1 到 3-2 僅間隔 10 天。'
+      },
+      {
+        key: '前端-CP',
+        title: '前端-CP 開發線',
+        taskIds: ['31-fe-cp', '32-fe-cp', '33-fe-cp'],
+        alert: '⚠ 3-1（10/22 結）隔天即接 3-2（10/23 起）；3-2（12/18 結）與 3-3（12/16 起）重疊 3 天！'
+      },
+      {
+        key: 'MASA/SSO-支付中樞',
+        title: 'MASA / SSO-支付中樞',
+        taskIds: ['32-masa-pay', '33-masa-pay'],
+        alert: '⚠ 3-2 展延 +17 天至 12/3，與 3-3（11/17 起）嚴重重疊 17 天（11/17~12/3）！'
+      }
+    ];
+
+    // =========================================================================
+    // 2. 日期運算工具（全採 UTC 避免時區偏移）
+    // =========================================================================
+    const DAY_MS = 86400000;
+
+    function parseUTC(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return Date.UTC(y, m - 1, d);
+    }
+
+    function diffDays(startStr, endStr) {
+      return Math.round((parseUTC(endStr) - parseUTC(startStr)) / DAY_MS);
+    }
+
+    function durationDays(startStr, endStr) {
+      return diffDays(startStr, endStr) + 1;
+    }
+
+    function formatShortDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${m}/${d}`;
+    }
+
+    function formatFullDate(dateStr) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
+    }
+
+    function countWorkdays(startStr, endStr) {
+      let cur = parseUTC(startStr);
+      const end = parseUTC(endStr);
+      let count = 0;
+      while (cur <= end) {
+        const dow = new Date(cur).getUTCDay();
+        if (dow !== 0 && dow !== 6) count++;
+        cur += DAY_MS;
+      }
+      return count;
+    }
+
+    function rangesOverlap(aStart, aEnd, bStart, bEnd) {
+      return parseUTC(aStart) <= parseUTC(bEnd) && parseUTC(bStart) <= parseUTC(aEnd);
+    }
+
+    // 展開月份刻度清單
+    function buildMonths(startStr, endStr) {
+      const start = new Date(parseUTC(startStr));
+      const end = new Date(parseUTC(endStr));
+      const months = [];
+      let y = start.getUTCFullYear();
+      let m = start.getUTCMonth();
+      while (Date.UTC(y, m, 1) <= end.getTime()) {
+        const mStart = Date.UTC(y, m, 1);
+        const nextStart = Date.UTC(y, m + 1, 1);
+        const clampedStart = Math.max(mStart, start.getTime());
+        const clampedEnd = Math.min(nextStart, end.getTime() + DAY_MS);
+        months.push({
+          year: y,
+          month: m + 1,
+          label: `${m + 1}月`,
+          startOffsetDays: Math.round((clampedStart - start.getTime()) / DAY_MS),
+          days: Math.round((clampedEnd - clampedStart) / DAY_MS)
+        });
+        m++;
+        if (m > 11) { m = 0; y++; }
+      }
+      return months;
+    }
+
+    // =========================================================================
+    // 3. 應用程式狀態
+    // =========================================================================
+    const ZOOM_PX_PER_DAY = {
+      compact: 2.35,
+      normal: 3.9,
+      detail: 6.4
+    };
+
+    const state = {
+      zoom: 'normal',
+      onlyCore: false,
+      onlyChanged: false,
+      showGhost: true,
+      sortCoreFirst: true,
+      showPhaseRows: true,
+      activeBatches: new Set(['3-1', '3-2', '3-3', '3-4', 'global']),
+      collapsedBatches: new Set(),
+      search: '',
+      today: '2026-11-27',
+      selectedTaskId: null
+    };
+
+    const totalDays = durationDays(TIMELINE_START, TIMELINE_END);
+    const monthsMeta = buildMonths(TIMELINE_START, TIMELINE_END);
+
+    // 建立快速索引 Map
+    const taskIndex = new Map();
+    BATCHES.forEach(batch => {
+      batch.tasks.forEach(t => {
+        taskIndex.set(t.id, { ...t, batchId: batch.id, batchCode: batch.code, batchName: batch.name });
+      });
+    });
+
+    // =========================================================================
+    // 4. 渲染 MASA / CP 戰情總覽面板
+    // =========================================================================
+    function renderFocusPanel() {
+      const container = document.getElementById('focusBody');
+      const todayMs = parseUTC(state.today);
+
+      container.innerHTML = CORE_TRACKS.map(track => {
+        const slotsHtml = track.taskIds.map(id => {
+          const t = taskIndex.get(id);
+          const sMs = parseUTC(t.start);
+          const eMs = parseUTC(t.end);
+          let statusLabel = '即將開始';
+          let statusClass = 'status-upcoming';
+          if (todayMs > eMs) {
+            statusLabel = '已完成';
+            statusClass = 'status-done';
+          } else if (todayMs >= sMs && todayMs <= eMs) {
+            const pct = Math.min(100, Math.max(1, Math.round(((todayMs - sMs) / (eMs - sMs + DAY_MS)) * 100)));
+            statusLabel = `進行中 ${pct}%`;
+            statusClass = 'status-active';
+          } else {
+            const left = Math.round((sMs - todayMs) / DAY_MS);
+            statusLabel = `${left} 天後`;
+          }
+          const days = durationDays(t.start, t.end);
+          const changedTag = t.changed ? `<span class="delta-badge">展延</span>` : '';
+          return `
+            <div class="focus-slot" data-jump="${t.id}">
+              <div class="focus-slot-left">
+                <span class="batch-tag">${t.batchCode}</span>
+                <span class="focus-slot-dates">${formatShortDate(t.start)} ~ ${formatShortDate(t.end)}</span>
+                <span style="font-size:10.5px;color:var(--text-muted)" class="mono">(${days}天)</span>
+                ${changedTag}
+              </div>
+              <span class="focus-slot-status ${statusClass}">${statusLabel}</span>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="focus-card">
+            <div class="focus-card-head">
+              <div class="focus-card-name">${track.title}</div>
+              <span class="focus-pill">直接相關</span>
+            </div>
+            <div class="focus-timeline-list">${slotsHtml}</div>
+            <div class="focus-alert-note">${track.alert}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.querySelectorAll('.focus-slot').forEach(el => {
+        el.addEventListener('click', () => {
+          const id = el.dataset.jump;
+          jumpToTask(id);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 5. 渲染甘特圖主畫布
+    // =========================================================================
+    function getPxPerDay() {
+      return ZOOM_PX_PER_DAY[state.zoom];
+    }
+
+    function dateToX(dateStr) {
+      return diffDays(TIMELINE_START, dateStr) * getPxPerDay();
+    }
+
+    function spanToW(startStr, endStr) {
+      return Math.max(6, durationDays(startStr, endStr) * getPxPerDay());
+    }
+
+    function renderGantt() {
+      const pxPerDay = getPxPerDay();
+      const trackWidth = Math.round(totalDays * pxPerDay);
+      const canvas = document.getElementById('ganttCanvas');
+      const todayX = dateToX(state.today);
+      const [todayY, todayM] = state.today.split('-').map(Number);
+
+      // ---- 1. 年與月標尺 ----
+      const yearsMap = new Map();
+      monthsMeta.forEach(m => {
+        if (!yearsMap.has(m.year)) {
+          yearsMap.set(m.year, { year: m.year, startOffsetDays: m.startOffsetDays, days: 0 });
+        }
+        yearsMap.get(m.year).days += m.days;
+      });
+
+      const yearsHtml = Array.from(yearsMap.values()).map(yr => `
+        <div class="year-cell" style="left:${yr.startOffsetDays * pxPerDay}px;width:${yr.days * pxPerDay}px">
+          <span class="year-cell-label">${yr.year} 年</span>
+        </div>
+      `).join('');
+
+      const monthsHtml = monthsMeta.map(m => {
+        const isCurrent = (m.year === todayY && m.month === todayM);
+        return `
+          <div class="month-cell ${isCurrent ? 'is-current-month' : ''}"
+               style="left:${m.startOffsetDays * pxPerDay}px;width:${m.days * pxPerDay}px">
+            ${m.label}
+          </div>
+        `;
+      }).join('');
+
+      // ---- 2. 背景垂直網格線 ----
+      let gridHtml = '';
+      monthsMeta.forEach(m => {
+        const x = m.startOffsetDays * pxPerDay;
+        const isYearStart = m.month === 1;
+        gridHtml += `<div class="${isYearStart ? 'grid-line-year' : 'grid-line-month'}" style="left:${x}px"></div>`;
+      });
+      if (state.zoom === 'detail') {
+        for (let d = 7; d < totalDays; d += 7) {
+          gridHtml += `<div class="grid-line-week" style="left:${d * pxPerDay}px"></div>`;
+        }
+      }
+
+      // ---- 3. 批次與模組列 ----
+      const q = state.search.trim().toLowerCase();
+      let rowsHtml = '';
+
+      BATCHES.forEach(batch => {
+        if (!state.activeBatches.has(batch.id)) return;
+
+        // 過濾與排序該批次內任務
+        let tasks = batch.tasks.filter(t => {
+          if (!state.showPhaseRows && t.category === 'phase') return false;
+          if (state.onlyCore && t.role !== 'core' && t.category !== 'milestone') return false;
+          if (state.onlyChanged && !t.changed) return false;
+          if (q) {
+            const hay = `${t.name} ${t.sub || ''} ${t.note || ''} ${batch.code} ${batch.name}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          return true;
+        });
+
+        // 若套用篩選（僅異動或搜尋）且此批次全無符合任務則隱藏該批次
+        if ((state.onlyChanged || q) && tasks.length === 0) return;
+
+        // 排序：讓 MASA / CP 核心模組置頂於開發模組群組（保留需求分析在最前、SIT/UAT/上線在後）
+        if (state.sortCoreFirst) {
+          const orderRank = (t) => {
+            if (t.category === 'phase' && t.phaseType === 'req') return 1;
+            if (t.category === 'dev' && t.role === 'core') return 2;
+            if (t.category === 'dev' && t.role === 'adjacent') return 3;
+            if (t.category === 'dev') return 4;
+            if (t.category === 'phase') return 5;
+            return 6;
+          };
+          tasks = [...tasks].sort((a, b) => {
+            const ra = orderRank(a);
+            const rb = orderRank(b);
+            if (ra !== rb) return ra - rb;
+            return 0; // 保持原本順序
+          });
+        }
+
+        const isCollapsed = state.collapsedBatches.has(batch.id);
+        const coreCount = batch.tasks.filter(t => t.role === 'core').length;
+
+        // PMO 總覽條（貼合專案管理部原圖）
+        const pmoBarsHtml = batch.pmoPhases.map(p => {
+          const x = dateToX(p.start);
+          const w = spanToW(p.start, p.end);
+          const colorMap = {
+            req: 'var(--phase-req)',
+            dev: 'var(--phase-dev)',
+            sit: 'var(--phase-sit)',
+            uatq: 'var(--phase-uatq)',
+            uatr: 'var(--phase-uatr)',
+            ext: 'var(--phase-ext-test)',
+            closed: 'var(--phase-closed)'
+          };
+          return `
+            <div class="pmo-bar phase-${p.type}"
+                 style="left:${x}px;width:${w}px;background:${colorMap[p.type]}"
+                 data-tip-type="pmo"
+                 data-tip-title="${batch.code} · ${p.label}"
+                 data-tip-start="${p.start}"
+                 data-tip-end="${p.end}"
+                 data-tip-note="${batch.name}">
+              ${w > 46 ? p.label : ''}
+            </div>
+          `;
+        }).join('');
+
+        const subBandsHtml = (batch.subBands || []).map(sb => {
+          const x = dateToX(sb.start);
+          const w = spanToW(sb.start, sb.end);
+          return `
+            <div class="pmo-sub-band"
+                 style="left:${x}px;width:${w}px"
+                 data-tip-type="pmo"
+                 data-tip-title="${batch.code} · ${sb.label}"
+                 data-tip-start="${sb.start}"
+                 data-tip-end="${sb.end}"
+                 data-tip-note="專案管理部甘特圖標註之測試區間">
+              ${w > 90 ? sb.label : ''}
+            </div>
+          `;
+        }).join('');
+
+        const groupMilestonesHtml = (batch.milestones || []).map(ms => {
+          const x = dateToX(ms.date);
+          return `
+            <div class="milestone-wrap" style="left:${x}px;top:18px"
+                 data-tip-type="milestone"
+                 data-tip-title="${batch.code} · ${ms.label}"
+                 data-tip-start="${ms.date}"
+                 data-tip-end="${ms.date}"
+                 data-tip-note="目標上線日期">
+              <div class="milestone-diamond ${ms.goLive ? 'ms-go-live' : ''}"></div>
+              <span class="milestone-label">${ms.label}</span>
+            </div>
+          `;
+        }).join('');
+
+        const codeClass = batch.id === '3-4' ? 'batch-34' : (batch.id === 'global' ? 'batch-global' : '');
+
+        rowsHtml += `
+          <div class="gantt-group-header ${isCollapsed ? 'collapsed' : ''}" data-group="${batch.id}">
+            <div class="group-sidebar" data-toggle-group="${batch.id}">
+              <span class="chevron">▼</span>
+              <div class="group-info">
+                <div class="group-title-line">
+                  <span class="group-code ${codeClass}">${batch.code}</span>
+                  <span class="group-name" title="${batch.name}">${batch.name}</span>
+                </div>
+                <div class="group-desc">
+                  ${tasks.length} 項目${coreCount > 0 ? ` · <strong style="color:var(--core-accent)">${coreCount} 項 MASA/CP</strong>` : ''}
+                </div>
+              </div>
+            </div>
+            <div class="group-track" style="width:${trackWidth}px">
+              ${pmoBarsHtml}
+              ${subBandsHtml}
+              ${groupMilestonesHtml}
+            </div>
+          </div>
+        `;
+
+        if (!isCollapsed) {
+          // 系統開發建置總覽區間的淡淡虛線框，協助使用者對照原圖藍條範圍
+          const devBackdrop = batch.devWindow
+            ? `<div class="dev-window-backdrop" style="left:${dateToX(batch.devWindow.start)}px;width:${spanToW(batch.devWindow.start, batch.devWindow.end)}px"></div>`
+            : '';
+
+          tasks.forEach(t => {
+            const isCore = t.role === 'core';
+            const isAdj = t.role === 'adjacent';
+            const isSelected = state.selectedTaskId === t.id;
+
+            let isDimmed = false;
+            if (state.selectedTaskId && !isSelected) {
+              const sel = taskIndex.get(state.selectedTaskId);
+              if (sel && sel.start && t.start) {
+                if (!rangesOverlap(sel.start, sel.end, t.start, t.end)) {
+                  isDimmed = true;
+                }
+              }
+            }
+
+            // 計算展延天數標籤
+            let deltaHtml = '';
+            if (t.origEnd && t.end) {
+              const delta = diffDays(t.origEnd, t.end);
+              if (delta !== 0) {
+                deltaHtml = `<span class="delta-badge">${delta > 0 ? '+' : ''}${delta}天</span>`;
+              }
+            } else if (t.changed) {
+              deltaHtml = `<span class="delta-badge">異動</span>`;
+            }
+
+            const riskHtml = t.risk ? `<span class="risk-badge">⚠ ${t.risk}</span>` : '';
+            const roleBadge = isCore
+              ? `<span class="core-star">MASA/CP</span>`
+              : (isAdj ? `<span class="adj-tag">支付前端</span>` : '');
+
+            // 繪製右側軌道內容
+            let barHtml = '';
+            if (t.category === 'milestone') {
+              const x = dateToX(t.date);
+              barHtml = `
+                <div class="milestone-wrap" style="left:${x}px"
+                     data-task-id="${t.id}">
+                  <div class="milestone-diamond ${t.goLive ? 'ms-go-live' : ''}"></div>
+                  <span class="milestone-label">${formatFullDate(t.date)} · ${t.name}</span>
+                </div>
+              `;
+            } else {
+              const x = dateToX(t.start);
+              const w = spanToW(t.start, t.end);
+              const days = durationDays(t.start, t.end);
+              const dateRangeText = `${formatShortDate(t.start)}~${formatShortDate(t.end)}`;
+              const barText = w >= 120
+                ? `${t.name}${t.sub ? `(${t.sub})` : ''} · ${dateRangeText}`
+                : (w >= 68 ? dateRangeText : '');
+              const showOutsideLabel = w < 120;
+
+              // 原訂時程幽靈條
+              let ghostHtml = '';
+              if (state.showGhost && t.origStart && t.origEnd) {
+                const gx = dateToX(t.origStart);
+                const gw = spanToW(t.origStart, t.origEnd);
+                ghostHtml += `
+                  <div class="ghost-bar"
+                       style="left:${gx}px;width:${gw}px"
+                       data-tip-type="ghost"
+                       data-tip-title="${batch.code} · ${t.name}（原訂時程）"
+                       data-tip-start="${t.origStart}"
+                       data-tip-end="${t.origEnd}"
+                       data-tip-note="Confluence 已畫刪除線，新時程為 ${formatFullDate(t.start)} ~ ${formatFullDate(t.end)}">
+                  </div>
+                `;
+                // 若新舊時程完全分離（例如 TPS），加一條虛線連接
+                if (parseUTC(t.start) > parseUTC(t.origEnd)) {
+                  const connLeft = gx + gw;
+                  const connWidth = x - connLeft;
+                  if (connWidth > 4) {
+                    ghostHtml += `<div class="ghost-connector" style="left:${connLeft}px;width:${connWidth}px"></div>`;
+                  }
+                }
+              }
+
+              let barClass = 'task-bar';
+              if (isCore) barClass += ' bar-core';
+              else if (isAdj) barClass += ' bar-adjacent';
+              else if (t.category === 'phase') barClass += ` bar-phase-${t.phaseType}`;
+              if (t.risk) barClass += ' bar-risk';
+
+              barHtml = `
+                ${ghostHtml}
+                <div class="${barClass}" style="left:${x}px;width:${w}px" data-task-id="${t.id}">
+                  <span class="task-bar-text">${barText}</span>
+                </div>
+                ${showOutsideLabel ? `<span class="bar-outside-label" style="left:${x + w}px">${dateRangeText} (${days}天)</span>` : ''}
+              `;
+            }
+
+            rowsHtml += `
+              <div class="gantt-row ${isCore ? 'is-core' : ''} ${isSelected ? 'is-selected' : ''} ${isDimmed ? 'is-dimmed' : ''}"
+                   data-row-id="${t.id}">
+                <div class="row-sidebar" data-select-task="${t.id}">
+                  <div class="row-label-wrap">
+                    <span class="row-name" title="${t.name}${t.sub ? ' - ' + t.sub : ''}">${t.name}</span>
+                    ${t.sub ? `<span class="row-sub-tag">${t.sub}</span>` : ''}
+                  </div>
+                  <div class="row-meta-badges">
+                    ${roleBadge}
+                    ${deltaHtml}
+                    ${riskHtml}
+                  </div>
+                </div>
+                <div class="row-track" style="width:${trackWidth}px">
+                  ${t.category === 'dev' ? devBackdrop : ''}
+                  ${barHtml}
+                </div>
+              </div>
+            `;
+          });
+        }
+      });
+
+      if (!rowsHtml) {
+        rowsHtml = `
+          <div style="padding:48px 24px;text-align:center;color:var(--text-muted)">
+            找不到符合篩選條件的模組，請調整搜尋關鍵字或篩選按鈕。
+          </div>
+        `;
+      }
+
+      canvas.style.width = `calc(var(--sidebar-width) + ${trackWidth}px)`;
+      canvas.innerHTML = `
+        <div class="gantt-header">
+          <div class="gantt-corner">
+            <div class="gantt-corner-title">批次 ／ 模組與系統單位</div>
+            <div class="gantt-corner-sub">點擊批次列可展開／收合細部模組</div>
+          </div>
+          <div class="timeline-header" style="width:${trackWidth}px">
+            <div class="year-row">${yearsHtml}</div>
+            <div class="month-row">${monthsHtml}</div>
+            ${todayX >= 0 && todayX <= trackWidth ? `
+              <div class="today-header-marker" style="left:${todayX}px">
+                <span class="today-badge">基準日 ${formatShortDate(state.today)}</span>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+        <div class="gantt-body">
+          <div class="grid-overlay" style="width:${trackWidth}px">
+            ${gridHtml}
+            ${todayX >= 0 && todayX <= trackWidth ? `
+              <div class="today-line" style="left:${todayX}px"></div>
+            ` : ''}
+          </div>
+          ${rowsHtml}
+        </div>
+      `;
+
+      bindGanttEvents();
+    }
+
+    // =========================================================================
+    // 6. 渲染底部專案管理部批次功能摘要卡
+    // =========================================================================
+    function renderSummaryCards() {
+      const grid = document.getElementById('summaryGrid');
+      const items = BATCHES.filter(b => b.id !== 'global');
+      grid.innerHTML = items.map(b => {
+        const coreTasks = b.tasks.filter(t => t.role === 'core');
+        const coreRange = coreTasks.length > 0
+          ? `${formatShortDate(coreTasks.reduce((min, t) => t.start < min ? t.start : min, coreTasks[0].start))} ~ ${formatShortDate(coreTasks.reduce((max, t) => t.end > max ? t.end : max, coreTasks[0].end))}`
+          : '—';
+        return `
+          <div class="batch-card">
+            <div class="batch-card-head">
+              <span class="group-code ${b.id === '3-4' ? 'batch-34' : ''}">${b.code}</span>
+              <span class="mono" style="font-size:11px;font-weight:700;color:var(--warn-color)">Target ${formatFullDate(b.targetGoLive)}</span>
+            </div>
+            <div class="batch-card-title">${b.pmoNote || b.name}</div>
+            <div class="batch-card-dates">
+              <div>開發建置總覽：<strong class="mono">${formatFullDate(b.devWindow.start)} ~ ${formatFullDate(b.devWindow.end)}</strong></div>
+              <div>MASA / CP 區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. Tooltip & 同期並行模組檢視器（Inspector）
+    // =========================================================================
+    const tooltip = document.getElementById('tooltip');
+
+    function showTooltip(e, data) {
+      const days = durationDays(data.start, data.end);
+      const workdays = countWorkdays(data.start, data.end);
+      const isMilestone = data.start === data.end;
+
+      let origRow = '';
+      if (data.origStart && data.origEnd) {
+        const delta = diffDays(data.origEnd, data.end);
+        origRow = `
+          <span class="tooltip-key">原訂時程</span>
+          <span class="tooltip-val mono" style="text-decoration:line-through;color:var(--text-muted)">
+            ${formatFullDate(data.origStart)} ~ ${formatFullDate(data.origEnd)}
+            <span style="text-decoration:none;color:var(--warn-color);margin-left:4px">(${delta > 0 ? '+' : ''}${delta}天)</span>
+          </span>
+        `;
+      }
+
+      tooltip.innerHTML = `
+        <div class="tooltip-head">
+          <div class="tooltip-title">${data.title}</div>
+          ${data.isCore ? '<span class="core-star">MASA/CP</span>' : ''}
+        </div>
+        <div class="tooltip-grid">
+          <span class="tooltip-key">${isMilestone ? '目標日期' : '時程區間'}</span>
+          <span class="tooltip-val mono">${isMilestone ? formatFullDate(data.start) : `${formatFullDate(data.start)} ~ ${formatFullDate(data.end)}`}</span>
+          ${!isMilestone ? `
+            <span class="tooltip-key">工期統計</span>
+            <span class="tooltip-val mono">${days} 日曆天（約 ${workdays} 工作日）</span>
+          ` : ''}
+          ${origRow}
+        </div>
+        ${data.note ? `<div class="tooltip-note ${data.risk ? 'warn' : ''}">${data.risk ? '⚠ ' : ''}${data.note}</div>` : ''}
+      `;
+      tooltip.classList.add('visible');
+      moveTooltip(e);
+    }
+
+    function moveTooltip(e) {
+      const pad = 14;
+      const rect = tooltip.getBoundingClientRect();
+      let left = e.clientX + pad;
+      let top = e.clientY + pad;
+      if (left + rect.width > window.innerWidth - 10) {
+        left = e.clientX - rect.width - pad;
+      }
+      if (top + rect.height > window.innerHeight - 10) {
+        top = e.clientY - rect.height - pad;
+      }
+      tooltip.style.left = `${Math.max(8, left)}px`;
+      tooltip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      tooltip.classList.remove('visible');
+    }
+
+    function openInspector(taskId) {
+      const bar = document.getElementById('inspectorBar');
+      if (!taskId || state.selectedTaskId === taskId) {
+        state.selectedTaskId = null;
+        bar.classList.remove('open');
+        renderGantt();
+        return;
+      }
+
+      const t = taskIndex.get(taskId);
+      if (!t || !t.start) return;
+
+      state.selectedTaskId = taskId;
+      renderGantt();
+
+      document.getElementById('inspTitle').innerHTML = `${t.batchCode} · ${t.name}${t.sub ? ` (${t.sub})` : ''}`;
+      document.getElementById('inspSub').textContent = `${formatFullDate(t.start)} ~ ${formatFullDate(t.end)}（${durationDays(t.start, t.end)} 天 / 約 ${countWorkdays(t.start, t.end)} 工作日）`;
+
+      let bodyHtml = '';
+      if (t.origStart) {
+        bodyHtml += `<div style="margin-bottom:4px;color:var(--warn-color)">原訂：${formatFullDate(t.origStart)} ~ ${formatFullDate(t.origEnd)}（異動 ${diffDays(t.origEnd, t.end) > 0 ? '+' : ''}${diffDays(t.origEnd, t.end)} 天）</div>`;
+      }
+      if (t.note) {
+        bodyHtml += `<div style="color:var(--text-secondary)">${t.note}</div>`;
+      }
+      document.getElementById('inspBody').innerHTML = bodyHtml || '<span style="color:var(--text-muted)">已亮顯下方與此期間重疊的所有模組。</span>';
+
+      // 找出同期並行開發的其他模組（同批次與跨批次）
+      const peers = [];
+      taskIndex.forEach(other => {
+        if (other.id === t.id || other.category !== 'dev') return;
+        if (rangesOverlap(t.start, t.end, other.start, other.end)) {
+          peers.push(other);
+        }
+      });
+
+      peers.sort((a, b) => (b.role === 'core' ? 1 : 0) - (a.role === 'core' ? 1 : 0));
+
+      document.getElementById('inspPeers').innerHTML = `
+        <div style="font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:5px">
+          同期並行開發模組（共 ${peers.length} 項，已保持高亮）：
+        </div>
+        ${peers.length === 0 ? '<div style="font-size:11px;color:var(--text-muted)">無其他重疊開發模組</div>' : peers.map(p => `
+          <div class="peer-item ${p.role === 'core' ? 'peer-core' : ''}">
+            <span>${p.role === 'core' ? '★ ' : ''}[${p.batchCode}] ${p.name}${p.sub ? `(${p.sub})` : ''}</span>
+            <span class="mono">${formatShortDate(p.start)}~${formatShortDate(p.end)}</span>
+          </div>
+        `).join('')}
+      `;
+
+      bar.classList.add('open');
+    }
+
+    function jumpToTask(taskId) {
+      const t = taskIndex.get(taskId);
+      if (!t) return;
+      state.activeBatches.add(t.batchId);
+      state.collapsedBatches.delete(t.batchId);
+      syncBatchChips();
+      state.selectedTaskId = null; // 確保打開而不是 toggle 關閉
+      openInspector(taskId);
+
+      // 捲動時間軸與頁面至該任務位置
+      const viewport = document.getElementById('ganttViewport');
+      const targetX = Math.max(0, dateToX(t.start) - 180);
+      viewport.scrollTo({ left: targetX, behavior: 'smooth' });
+
+      const rowEl = document.querySelector(`[data-row-id="${taskId}"]`);
+      if (rowEl) {
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    // =========================================================================
+    // 8. 綁定甘特圖與工具列事件
+    // =========================================================================
+    function bindGanttEvents() {
+      // 展開/收合批次
+      document.querySelectorAll('[data-toggle-group]').forEach(el => {
+        el.addEventListener('click', () => {
+          const gid = el.dataset.toggleGroup;
+          if (state.collapsedBatches.has(gid)) {
+            state.collapsedBatches.delete(gid);
+          } else {
+            state.collapsedBatches.add(gid);
+          }
+          renderGantt();
+          updateToggleAllBtn();
+        });
+      });
+
+      // 選取模組查看同期並行
+      document.querySelectorAll('[data-select-task]').forEach(el => {
+        el.addEventListener('click', () => openInspector(el.dataset.selectTask));
+      });
+
+      // 任務條互動（Tooltip + 點擊）
+      document.querySelectorAll('[data-task-id]').forEach(el => {
+        const id = el.dataset.taskId;
+        const t = taskIndex.get(id);
+        if (!t) return;
+        el.addEventListener('mouseenter', e => {
+          showTooltip(e, {
+            title: `${t.batchCode} · ${t.name}${t.sub ? ` (${t.sub})` : ''}`,
+            start: t.start || t.date,
+            end: t.end || t.date,
+            origStart: t.origStart,
+            origEnd: t.origEnd,
+            isCore: t.role === 'core',
+            risk: Boolean(t.risk),
+            note: t.note
+          });
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+        el.addEventListener('click', e => {
+          e.stopPropagation();
+          openInspector(id);
+        });
+      });
+
+      // PMO 總覽條 / 幽靈條 Tooltip
+      document.querySelectorAll('[data-tip-type]').forEach(el => {
+        el.addEventListener('mouseenter', e => {
+          showTooltip(e, {
+            title: el.dataset.tipTitle,
+            start: el.dataset.tipStart,
+            end: el.dataset.tipEnd,
+            note: el.dataset.tipNote,
+            isCore: false,
+            risk: false
+          });
+        });
+        el.addEventListener('mousemove', moveTooltip);
+        el.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    function syncBatchChips() {
+      document.querySelectorAll('.chip[data-batch]').forEach(chip => {
+        chip.classList.toggle('active', state.activeBatches.has(chip.dataset.batch));
+      });
+    }
+
+    function updateToggleAllBtn() {
+      const btn = document.getElementById('btnToggleAll');
+      const allCollapsed = BATCHES.every(b => state.collapsedBatches.has(b.id));
+      btn.textContent = allCollapsed ? '全部展開' : '全部收合';
+    }
+
+    function scrollToToday(smooth = true) {
+      const viewport = document.getElementById('ganttViewport');
+      const x = Math.max(0, dateToX(state.today) - (viewport.clientWidth - 324) * 0.35);
+      viewport.scrollTo({ left: x, behavior: smooth ? 'smooth' : 'auto' });
+    }
+
+    // 綁定全域控制列
+    document.getElementById('btnOnlyCore').addEventListener('click', function () {
+      state.onlyCore = !state.onlyCore;
+      this.classList.toggle('active', state.onlyCore);
+      renderGantt();
+    });
+
+    document.getElementById('btnOnlyChanged').addEventListener('click', function () {
+      state.onlyChanged = !state.onlyChanged;
+      this.classList.toggle('active', state.onlyChanged);
+      renderGantt();
+    });
+
+    document.querySelectorAll('#zoomGroup button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#zoomGroup button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.zoom = btn.dataset.zoom;
+        renderGantt();
+        scrollToToday(false);
+      });
+    });
+
+    document.getElementById('btnToggleAll').addEventListener('click', () => {
+      const allCollapsed = BATCHES.every(b => state.collapsedBatches.has(b.id));
+      if (allCollapsed) {
+        state.collapsedBatches.clear();
+      } else {
+        BATCHES.forEach(b => state.collapsedBatches.add(b.id));
+      }
+      renderGantt();
+      updateToggleAllBtn();
+    });
+
+    document.getElementById('btnScrollToday').addEventListener('click', () => scrollToToday(true));
+
+    document.getElementById('btnTheme').addEventListener('click', function () {
+      const root = document.documentElement;
+      const isDark = root.getAttribute('data-theme') === 'dark';
+      root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+      this.textContent = isDark ? '深色模式' : '亮色模式';
+    });
+
+    document.querySelectorAll('.chip[data-batch]').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const b = chip.dataset.batch;
+        if (state.activeBatches.has(b)) {
+          if (state.activeBatches.size > 1) state.activeBatches.delete(b);
+        } else {
+          state.activeBatches.add(b);
+        }
+        syncBatchChips();
+        renderGantt();
+      });
+    });
+
+    document.getElementById('chipGhost').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.showGhost = !state.showGhost;
+      document.getElementById('chipGhost').classList.toggle('active', state.showGhost);
+      renderGantt();
+    });
+
+    document.getElementById('chipSortCore').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.sortCoreFirst = !state.sortCoreFirst;
+      document.getElementById('chipSortCore').classList.toggle('active', state.sortCoreFirst);
+      renderGantt();
+    });
+
+    document.getElementById('chipPhaseRows').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.showPhaseRows = !state.showPhaseRows;
+      document.getElementById('chipPhaseRows').classList.toggle('active', state.showPhaseRows);
+      renderGantt();
+    });
+
+    document.getElementById('todayInput').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.today = e.target.value;
+        renderFocusPanel();
+        renderGantt();
+      }
+    });
+
+    const searchInput = document.getElementById('searchInput');
+    const searchClear = document.getElementById('searchClear');
+    searchInput.addEventListener('input', () => {
+      state.search = searchInput.value;
+      searchClear.style.display = state.search ? 'block' : 'none';
+      renderGantt();
+    });
+    searchClear.addEventListener('click', () => {
+      searchInput.value = '';
+      state.search = '';
+      searchClear.style.display = 'none';
+      renderGantt();
+    });
+
+    document.getElementById('focusToggle').addEventListener('click', () => {
+      const panel = document.getElementById('focusPanel');
+      panel.classList.toggle('collapsed');
+      document.getElementById('focusToggleLabel').textContent = panel.classList.contains('collapsed') ? '展開面板' : '收合面板';
+    });
+
+    document.getElementById('inspClose').addEventListener('click', () => {
+      state.selectedTaskId = null;
+      document.getElementById('inspectorBar').classList.remove('open');
+      renderGantt();
+    });
+
+    // 滑鼠按住拖曳橫向捲動甘特圖
+    (function enableDragPan() {
+      const vp = document.getElementById('ganttViewport');
+      let isDown = false;
+      let startX = 0;
+      let scrollLeft = 0;
+      vp.addEventListener('mousedown', (e) => {
+        if (e.target.closest('.row-sidebar, .group-sidebar, .task-bar, .pmo-bar, .milestone-wrap')) return;
+        isDown = true;
+        vp.classList.add('dragging');
+        startX = e.pageX - vp.offsetLeft;
+        scrollLeft = vp.scrollLeft;
+      });
+      window.addEventListener('mouseup', () => {
+        isDown = false;
+        vp.classList.remove('dragging');
+      });
+      vp.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - vp.offsetLeft;
+        vp.scrollLeft = scrollLeft - (x - startX) * 1.15;
+      });
+    })();
+
+    // =========================================================================
+    // 9. 初始化渲染
+    // =========================================================================
+    renderFocusPanel();
+    renderSummaryCards();
+    renderGantt();
+    // 初始將視角捲動至接近今日線的位置（同時保留 2026/8~9 起點可捲動查看）
+    requestAnimationFrame(() => scrollToToday(false));
+  </script>
+</body>
+</html>
