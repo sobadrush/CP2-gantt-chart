@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="light">
+<html lang="zh-Hant" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -10,6 +10,9 @@
       --bg-surface: #FFFFFF;
       --bg-subtle: #F1F5F9;
       --bg-header: #FAFBFD;
+      --group-row-bg: #E2E8F0;
+      --group-sidebar-bg: #DBE3EE;
+      --group-border-top: #94A3B8;
       --border-hair: #E2E8F0;
       --border-strong: #CBD5E1;
       --text-primary: #0F172A;
@@ -44,13 +47,15 @@
       --phase-ext-test: #4E6E8E;
       --phase-closed: #8A96A8;
 
-      /* 警示 / 變更 / 今日線 */
+      /* 警示 / 變更 / 今日線 / 對齊線 */
       --warn-color: #B91C1C;
       --warn-bg: #FEF2F2;
       --warn-border: #FECACA;
       --ghost-bg: rgba(148, 163, 184, 0.14);
       --ghost-border: #94A3B8;
       --today-color: #DC2626;
+      --guide-color: #0F766E;
+      --guide-bg: rgba(15, 118, 110, 0.1);
       --overlap-color: #B91C1C;
 
       /* 排版尺寸 */
@@ -68,10 +73,14 @@
     }
 
     [data-theme="dark"] {
+      color-scheme: dark;
       --bg-canvas: #0B0F17;
       --bg-surface: #111827;
       --bg-subtle: #1A2232;
       --bg-header: #0F1623;
+      --group-row-bg: #1F2A3C;
+      --group-sidebar-bg: #243146;
+      --group-border-top: #475569;
       --border-hair: #1F2937;
       --border-strong: #334155;
       --text-primary: #F1F5F9;
@@ -102,6 +111,8 @@
       --ghost-bg: rgba(148, 163, 184, 0.12);
       --ghost-border: #64748B;
       --today-color: #EF4444;
+      --guide-color: #14B8A6;
+      --guide-bg: rgba(20, 184, 166, 0.16);
       --warn-color: #F87171;
       --warn-bg: rgba(239, 68, 68, 0.12);
       --warn-border: rgba(239, 68, 68, 0.3);
@@ -686,6 +697,12 @@
       border-radius: 1px;
     }
 
+    .legend-swatch.guide {
+      width: 0;
+      height: 13px;
+      border-left: 2px dashed var(--guide-color);
+    }
+
     /* ==================== 甘特圖主容器 ==================== */
     .gantt-card {
       background: var(--bg-surface);
@@ -887,14 +904,102 @@
       z-index: 26;
     }
 
-    /* 批次群組標題列 */
+    /* 可自行拖曳之對齊基準線 */
+    .guide-header-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dashed var(--guide-color);
+      z-index: 29;
+      pointer-events: none;
+    }
+
+    .guide-handle {
+      position: absolute;
+      top: 26px;
+      left: 0;
+      transform: translateX(-50%);
+      background: var(--guide-color);
+      color: #FFFFFF;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      cursor: ew-resize;
+      pointer-events: auto;
+      user-select: none;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.22);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .guide-handle:hover,
+    .guide-handle.dragging {
+      filter: brightness(1.08);
+      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.4);
+    }
+
+    .guide-line-hitarea {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 16px;
+      transform: translateX(-50%);
+      cursor: ew-resize;
+      z-index: 24;
+      pointer-events: auto;
+    }
+
+    .guide-line-visual {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 0;
+      border-left: 1.5px dashed var(--guide-color);
+      pointer-events: none;
+    }
+
+    .guide-line-hitarea:hover .guide-line-visual,
+    .guide-line-hitarea.dragging .guide-line-visual {
+      border-left-width: 2px;
+      border-left-style: solid;
+    }
+
+    .month-row {
+      cursor: crosshair;
+    }
+
+    .task-bar.is-guide-hit {
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.5px var(--guide-color);
+      z-index: 11;
+    }
+
+    .guide-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px;
+      border-radius: 5px;
+      background: var(--guide-bg);
+      color: var(--guide-color);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* 批次群組標題列（與細部內容列明確拉開視覺層級） */
     .gantt-group-header {
       display: flex;
       align-items: stretch;
-      min-height: 46px;
-      border-bottom: 1px solid var(--border-strong);
-      border-top: 1px solid var(--border-hair);
-      background: var(--bg-subtle);
+      min-height: 48px;
+      border-bottom: 1.5px solid var(--border-strong);
+      border-top: 2px solid var(--group-border-top);
+      background: var(--group-row-bg);
       position: relative;
       z-index: 5;
     }
@@ -909,8 +1014,9 @@
       z-index: 18;
       width: var(--sidebar-width);
       min-width: var(--sidebar-width);
-      padding: 8px 14px;
-      background: var(--bg-subtle);
+      padding: 8px 14px 8px 12px;
+      background: var(--group-sidebar-bg);
+      border-left: 3px solid #334155;
       border-right: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
@@ -988,7 +1094,7 @@
 
     .group-desc {
       font-size: 10.5px;
-      color: var(--text-muted);
+      color: var(--text-secondary);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -999,7 +1105,7 @@
     .group-track {
       position: relative;
       flex-shrink: 0;
-      height: 46px;
+      height: 48px;
     }
 
     .pmo-bar {
@@ -1615,8 +1721,8 @@
             <button data-zoom="detail">細部</button>
           </div>
           <button id="btnToggleAll" class="btn">全部收合</button>
-          <button id="btnScrollToday" class="btn">捲至基準日</button>
-          <button id="btnTheme" class="btn" title="切換亮色／深色主題">深色模式</button>
+          <button id="btnScrollToday" class="btn">捲至今日</button>
+          <button id="btnTheme" class="btn" title="切換亮色／深色主題">亮色模式</button>
         </div>
       </div>
 
@@ -1644,9 +1750,18 @@
             <span>含 SIT/UAT 列</span>
           </label>
 
-          <div class="date-picker-wrap">
-            <span>基準日</span>
-            <input type="date" id="todayInput" value="2026-11-27" />
+          <div class="date-picker-wrap" title="系統當天日期（紅線），用於計算戰情總覽進度">
+            <span>今日</span>
+            <input type="date" id="todayInput" />
+          </div>
+
+          <label class="chip active" id="chipGuide" title="開啟或隱藏可拖曳對齊基準線（亦可按鍵盤 ← / → 微調）">
+            <input type="checkbox" id="chkGuide" checked style="display:none" />
+            <span class="chip-dot" style="background:var(--guide-color)"></span>
+            <span>對齊線</span>
+          </label>
+          <div class="date-picker-wrap" id="guidePickerWrap" title="可直接在甘特圖上拖曳綠色虛線、點擊月份標尺，或於此指定日期">
+            <input type="date" id="guideInput" value="2026-12-16" />
           </div>
 
           <div class="search-wrap">
@@ -1683,10 +1798,14 @@
           <span class="legend-item"><span class="legend-swatch ghost"></span>原訂時程（已調整/展延）</span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--phase-dev)"></span>PMO 總覽開發建置窗口</span>
           <span class="legend-item"><span class="legend-swatch diamond"></span>上線里程碑</span>
-          <span class="legend-item"><span class="legend-swatch today"></span>基準日參考線</span>
+          <span class="legend-item"><span class="legend-swatch today"></span>今日線（當天）</span>
+          <span class="legend-item"><span class="legend-swatch guide"></span>可拖曳對齊線</span>
         </div>
-        <div style="font-size:11px;color:var(--text-muted)">
-          按住甘特圖可左右拖曳捲動；點擊任一模組列可檢視同期並行開發系統
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <span id="guideStatusPill" class="guide-status-pill"></span>
+          <span style="font-size:11px;color:var(--text-muted)">
+            拖曳對齊線或點擊月份標尺可對齊模組（←/→ 微調）
+          </span>
         </div>
       </div>
 
@@ -1945,6 +2064,34 @@
       return `${y}/${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}`;
     }
 
+    function getLocalTodayStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDaysStr(dateStr, delta) {
+      const ms = parseUTC(dateStr) + delta * DAY_MS;
+      const dt = new Date(ms);
+      const y = dt.getUTCFullYear();
+      const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+      const d = String(dt.getUTCDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function clampDateStr(dateStr) {
+      if (parseUTC(dateStr) < parseUTC(TIMELINE_START)) return TIMELINE_START;
+      if (parseUTC(dateStr) > parseUTC(TIMELINE_END)) return TIMELINE_END;
+      return dateStr;
+    }
+
+    function getWeekdayZh(dateStr) {
+      const names = ['日', '一', '二', '三', '四', '五', '六'];
+      return names[new Date(parseUTC(dateStr)).getUTCDay()];
+    }
+
     function countWorkdays(startStr, endStr) {
       let cur = parseUTC(startStr);
       const end = parseUTC(endStr);
@@ -1995,6 +2142,8 @@
       detail: 6.4
     };
 
+    const detectedToday = getLocalTodayStr();
+
     const state = {
       zoom: 'normal',
       onlyCore: false,
@@ -2002,10 +2151,12 @@
       showGhost: true,
       sortCoreFirst: true,
       showPhaseRows: true,
+      showGuide: true,
       activeBatches: new Set(['3-1', '3-2', '3-3', '3-4', 'global']),
       collapsedBatches: new Set(),
       search: '',
-      today: '2026-11-27',
+      today: detectedToday,
+      guideDate: '2026-12-16',
       selectedTaskId: null
     };
 
@@ -2100,6 +2251,7 @@
       const trackWidth = Math.round(totalDays * pxPerDay);
       const canvas = document.getElementById('ganttCanvas');
       const todayX = dateToX(state.today);
+      const guideX = dateToX(state.guideDate);
       const [todayY, todayM] = state.today.split('-').map(Number);
 
       // ---- 1. 年與月標尺 ----
@@ -2401,12 +2553,17 @@
             <div class="gantt-corner-title">批次 ／ 模組與系統單位</div>
             <div class="gantt-corner-sub">點擊批次列可展開／收合細部模組</div>
           </div>
-          <div class="timeline-header" style="width:${trackWidth}px">
+          <div class="timeline-header" id="timelineHeader" style="width:${trackWidth}px">
             <div class="year-row">${yearsHtml}</div>
-            <div class="month-row">${monthsHtml}</div>
+            <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}</div>
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-header-marker" style="left:${todayX}px">
-                <span class="today-badge">基準日 ${formatShortDate(state.today)}</span>
+                <span class="today-badge">今日 ${formatShortDate(state.today)}</span>
+              </div>
+            ` : ''}
+            ${state.showGuide && guideX >= 0 && guideX <= trackWidth ? `
+              <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px">
+                <span class="guide-handle" id="guideHandle" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
               </div>
             ` : ''}
           </div>
@@ -2417,12 +2574,18 @@
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-line" style="left:${todayX}px"></div>
             ` : ''}
+            ${state.showGuide && guideX >= 0 && guideX <= trackWidth ? `
+              <div class="guide-line-hitarea" id="guideLineHitarea" style="left:${guideX}px" title="左右拖曳移動對齊線">
+                <div class="guide-line-visual"></div>
+              </div>
+            ` : ''}
           </div>
           ${rowsHtml}
         </div>
       `;
 
       bindGanttEvents();
+      syncGuideVisuals();
     }
 
     // =========================================================================
@@ -2587,6 +2750,138 @@
     }
 
     // =========================================================================
+    // 7.5 對齊基準線拖曳、點擊與即時高亮邏輯
+    // =========================================================================
+    let isDraggingGuide = false;
+
+    function xToDateStr(x) {
+      const days = Math.round(x / getPxPerDay());
+      return clampDateStr(addDaysStr(TIMELINE_START, days));
+    }
+
+    function syncGuideVisuals() {
+      const pill = document.getElementById('guideStatusPill');
+      const guideInput = document.getElementById('guideInput');
+      if (guideInput && guideInput.value !== state.guideDate) {
+        guideInput.value = state.guideDate;
+      }
+
+      if (!state.showGuide) {
+        if (pill) pill.style.display = 'none';
+        document.querySelectorAll('.task-bar.is-guide-hit').forEach(el => el.classList.remove('is-guide-hit'));
+        return;
+      }
+
+      const x = dateToX(state.guideDate);
+      const headerMarker = document.getElementById('guideHeaderMarker');
+      const handle = document.getElementById('guideHandle');
+      const hitarea = document.getElementById('guideLineHitarea');
+
+      if (headerMarker) headerMarker.style.left = `${x}px`;
+      if (hitarea) hitarea.style.left = `${x}px`;
+      if (handle) {
+        handle.textContent = `⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})`;
+      }
+
+      // 即時標示被對齊線切到的任務條，並統計進行中模組數
+      const gMs = parseUTC(state.guideDate);
+      let activeDevCount = 0;
+      let activeCoreCount = 0;
+      const hitIds = new Set();
+
+      taskIndex.forEach(t => {
+        if (!t.start || !t.end) return;
+        if (gMs >= parseUTC(t.start) && gMs <= parseUTC(t.end)) {
+          hitIds.add(t.id);
+          if (t.category === 'dev') {
+            activeDevCount++;
+            if (t.role === 'core') activeCoreCount++;
+          }
+        }
+      });
+
+      document.querySelectorAll('.task-bar[data-task-id]').forEach(el => {
+        el.classList.toggle('is-guide-hit', hitIds.has(el.dataset.taskId));
+      });
+
+      if (pill) {
+        const delta = diffDays(state.today, state.guideDate);
+        const deltaStr = delta === 0 ? '與今日相同' : (delta > 0 ? `距今日 +${delta} 天` : `距今日 ${delta} 天`);
+        pill.style.display = 'inline-flex';
+        pill.textContent = `對齊線 ${formatFullDate(state.guideDate)} (${getWeekdayZh(state.guideDate)}) · ${deltaStr} · 開發中 ${activeDevCount} 項（含 MASA/CP ${activeCoreCount} 項）`;
+      }
+    }
+
+    function updateGuideFromClientX(clientX) {
+      const header = document.getElementById('timelineHeader');
+      if (!header) return;
+      const rect = header.getBoundingClientRect();
+      const relX = clientX - rect.left;
+      const nextDate = xToDateStr(relX);
+      if (nextDate !== state.guideDate) {
+        state.guideDate = nextDate;
+        syncGuideVisuals();
+      }
+    }
+
+    function bindGuideInteractions() {
+      const handle = document.getElementById('guideHandle');
+      const hitarea = document.getElementById('guideLineHitarea');
+      const monthRow = document.getElementById('monthRow');
+
+      const startDrag = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        isDraggingGuide = true;
+        if (handle) handle.classList.add('dragging');
+        if (hitarea) hitarea.classList.add('dragging');
+        document.body.style.cursor = 'ew-resize';
+      };
+
+      if (handle) handle.addEventListener('pointerdown', startDrag);
+      if (hitarea) hitarea.addEventListener('pointerdown', startDrag);
+
+      if (monthRow) {
+        monthRow.addEventListener('click', (e) => {
+          if (!state.showGuide) {
+            state.showGuide = true;
+            document.getElementById('chipGuide').classList.add('active');
+            document.getElementById('guidePickerWrap').style.display = 'inline-flex';
+            renderGantt();
+          }
+          updateGuideFromClientX(e.clientX);
+        });
+      }
+    }
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDraggingGuide) return;
+      updateGuideFromClientX(e.clientX);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDraggingGuide) return;
+      isDraggingGuide = false;
+      const handle = document.getElementById('guideHandle');
+      const hitarea = document.getElementById('guideLineHitarea');
+      if (handle) handle.classList.remove('dragging');
+      if (hitarea) hitarea.classList.remove('dragging');
+      document.body.style.cursor = '';
+    });
+
+    // 鍵盤左右鍵微調對齊線（Shift+方向鍵 一次 ±7 天）
+    window.addEventListener('keydown', (e) => {
+      if (!state.showGuide) return;
+      if (e.target.closest('input, textarea, select')) return;
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const step = (e.shiftKey ? 7 : 1) * (e.key === 'ArrowRight' ? 1 : -1);
+        state.guideDate = clampDateStr(addDaysStr(state.guideDate, step));
+        syncGuideVisuals();
+      }
+    });
+
+    // =========================================================================
     // 8. 綁定甘特圖與工具列事件
     // =========================================================================
     function bindGanttEvents() {
@@ -2649,6 +2944,8 @@
         el.addEventListener('mousemove', moveTooltip);
         el.addEventListener('mouseleave', hideTooltip);
       });
+
+      bindGuideInteractions();
     }
 
     function syncBatchChips() {
@@ -2754,6 +3051,28 @@
       }
     });
 
+    document.getElementById('chipGuide').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.showGuide = !state.showGuide;
+      document.getElementById('chipGuide').classList.toggle('active', state.showGuide);
+      document.getElementById('guidePickerWrap').style.display = state.showGuide ? 'inline-flex' : 'none';
+      renderGantt();
+    });
+
+    document.getElementById('guideInput').addEventListener('change', (e) => {
+      if (e.target.value) {
+        state.guideDate = clampDateStr(e.target.value);
+        if (!state.showGuide) {
+          state.showGuide = true;
+          document.getElementById('chipGuide').classList.add('active');
+          document.getElementById('guidePickerWrap').style.display = 'inline-flex';
+          renderGantt();
+        } else {
+          syncGuideVisuals();
+        }
+      }
+    });
+
     const searchInput = document.getElementById('searchInput');
     const searchClear = document.getElementById('searchClear');
     searchInput.addEventListener('input', () => {
@@ -2787,7 +3106,8 @@
       let startX = 0;
       let scrollLeft = 0;
       vp.addEventListener('mousedown', (e) => {
-        if (e.target.closest('.row-sidebar, .group-sidebar, .task-bar, .pmo-bar, .milestone-wrap')) return;
+        if (isDraggingGuide) return;
+        if (e.target.closest('.row-sidebar, .group-sidebar, .task-bar, .pmo-bar, .milestone-wrap, .guide-handle, .guide-line-hitarea, .month-row')) return;
         isDown = true;
         vp.classList.add('dragging');
         startX = e.pageX - vp.offsetLeft;
@@ -2808,6 +3128,8 @@
     // =========================================================================
     // 9. 初始化渲染
     // =========================================================================
+    document.getElementById('todayInput').value = state.today;
+    document.getElementById('guideInput').value = state.guideDate;
     renderFocusPanel();
     renderSummaryCards();
     renderGantt();
