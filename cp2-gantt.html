@@ -491,7 +491,7 @@
     .focus-body {
       padding: 14px 20px 16px;
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 14px;
     }
 
@@ -499,7 +499,13 @@
       display: none;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1280px) {
+      .focus-body {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 768px) {
       .focus-body {
         grid-template-columns: 1fr;
       }
@@ -709,15 +715,45 @@
       border: 1px solid var(--border-hair);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-card);
-      overflow: hidden;
+      overflow: visible;
       display: flex;
       flex-direction: column;
+    }
+
+    /* 時間軸凍結表頭外框（縱向捲動頁面時緊貼於導覽列下方） */
+    .gantt-header-sticky {
+      position: sticky;
+      top: var(--topbar-height, 0px);
+      z-index: 40;
+      background: var(--bg-header);
+      border-top-left-radius: var(--radius-lg);
+      border-top-right-radius: var(--radius-lg);
+      border-bottom: 1px solid var(--border-strong);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+    }
+
+    [data-theme="dark"] .gantt-header-sticky {
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+    }
+
+    .gantt-header-scroll {
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .gantt-header-scroll::-webkit-scrollbar {
+      display: none;
     }
 
     .gantt-viewport {
       position: relative;
       overflow-x: auto;
       overflow-y: visible;
+      border-bottom-left-radius: var(--radius-lg);
+      border-bottom-right-radius: var(--radius-lg);
       cursor: grab;
       scrollbar-width: thin;
       scrollbar-color: var(--border-strong) transparent;
@@ -733,14 +769,12 @@
       min-width: 100%;
     }
 
-    /* 時間軸表頭（凍結於頂部） */
+    /* 時間軸表頭（置於凍結外框內，與內容區同步橫向捲動） */
     .gantt-header {
       display: flex;
-      position: sticky;
-      top: 0;
-      z-index: 30;
+      position: relative;
+      min-width: 100%;
       background: var(--bg-header);
-      border-bottom: 1px solid var(--border-strong);
     }
 
     .gantt-corner {
@@ -1694,7 +1728,8 @@
     @media print {
       .topbar-actions, .toolbar-row, .inspector-bar { display: none !important; }
       body { background: #FFF; }
-      .gantt-viewport { overflow: visible; }
+      .gantt-header-sticky { position: static; box-shadow: none; overflow: visible; }
+      .gantt-header-scroll, .gantt-viewport { overflow: visible; }
     }
   </style>
 </head>
@@ -1716,8 +1751,8 @@
         </div>
 
         <div class="topbar-actions">
-          <button id="btnOnlyCore" class="btn btn-core" title="僅顯示 MASA-CP、前端-CP、MASA/SSO-支付中樞 相關開發與里程碑">
-            ● 只看 MASA / CP
+          <button id="btnOnlyCore" class="btn btn-core" title="僅顯示 MASA/CP、支付中樞、CESIDP 相關開發與里程碑">
+            ● 只看重點模組
           </button>
           <button id="btnOnlyChanged" class="btn" title="僅顯示 Confluence 表格中有刪除線／黃底異動的項目">
             僅看異動/展延
@@ -1748,9 +1783,9 @@
             <input type="checkbox" id="chkGhost" checked style="display:none" />
             <span>原訂時程對照</span>
           </label>
-          <label class="chip active" id="chipSortCore" title="將 MASA / CP 核心模組置頂於各批次最上方">
+          <label class="chip active" id="chipSortCore" title="將 MASA/CP、支付中樞、CESIDP 核心模組置頂於各批次最上方">
             <input type="checkbox" id="chkSortCore" checked style="display:none" />
-            <span>MASA/CP 置頂</span>
+            <span>重點模組置頂</span>
           </label>
           <label class="chip active" id="chipPhaseRows" title="在展開的批次內顯示需求/SIT/UAT/上線列">
             <input type="checkbox" id="chkPhaseRows" checked style="display:none" />
@@ -1782,12 +1817,12 @@
 
     <!-- ==================== 主工作區 ==================== -->
     <main class="main-container">
-      <!-- MASA / CP 專屬戰情總覽 -->
+      <!-- 核心重點專屬戰情總覽 -->
       <section class="focus-panel" id="focusPanel">
         <div class="focus-header" id="focusToggle">
           <div class="focus-header-left">
-            <span class="focus-title">MASA / CP 核心開發時程總覽</span>
-            <span class="focus-subtitle">快速掌握最直接相關的三條主線（點擊任一時段直接定位並高亮甘特圖）</span>
+            <span class="focus-title">MASA / CP・支付中樞・CESIDP 核心開發時程總覽</span>
+            <span class="focus-subtitle">快速掌握最直接相關的四條主線（點擊任一時段直接定位並高亮甘特圖）</span>
           </div>
           <span class="btn" style="height:24px;font-size:11px;pointer-events:none" id="focusToggleLabel">收合面板</span>
         </div>
@@ -1799,8 +1834,7 @@
       <!-- 圖例說明 -->
       <div class="legend-bar">
         <div class="legend-items">
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--core-grad)"></span><strong>MASA / CP 直接相關（高亮）</strong></span>
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--adj-bar)"></span>支付中樞前端（關聯）</span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--core-grad)"></span><strong>核心重點高亮（MASA/CP・支付中樞・CESIDP）</strong></span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--ext-bar)"></span>外圍協力系統模組</span>
           <span class="legend-item"><span class="legend-swatch ghost"></span>原訂時程（已調整/展延）</span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--phase-dev)"></span>PMO 總覽開發建置窗口</span>
@@ -1818,9 +1852,14 @@
 
       <!-- 甘特圖主畫布 -->
       <section class="gantt-card">
+        <div class="gantt-header-sticky" id="ganttHeaderSticky">
+          <div class="gantt-header-scroll" id="ganttHeaderScroll">
+            <!-- JS 動態渲染 Header（凍結於頂部並與下方畫布同步橫向捲動） -->
+          </div>
+        </div>
         <div class="gantt-viewport" id="ganttViewport">
           <div class="gantt-canvas" id="ganttCanvas">
-            <!-- JS 動態渲染 Header + Body -->
+            <!-- JS 動態渲染 Body -->
           </div>
         </div>
       </section>
@@ -1911,15 +1950,15 @@
           { id: '32-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-07-01', end: '2026-08-18' },
           { id: '32-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-10-18', end: '2026-12-16', note: '結束隔天（12/17）立即無縫銜接 3-3 MASA-CP！' },
           { id: '32-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-10-23', end: '2026-12-18', note: '與 3-3 前端-CP（12/16 起）重疊 3 天' },
-          { id: '32-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', start: '2026-10-02', end: '2026-12-03', origStart: '2026-10-02', origEnd: '2026-11-16', changed: true, note: '原訂 10/2~11/16，展延至 12/3（+17天）；已與 3-3 支付中樞（11/17 起）重疊 17 天！' },
-          { id: '32-fe-pay', name: '前端-支付中樞', category: 'dev', role: 'adjacent', start: '2026-10-23', end: '2026-12-18', note: '與前端-CP 完全同步開發' },
+          { id: '32-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-10-02', end: '2026-12-03', origStart: '2026-10-02', origEnd: '2026-11-16', changed: true, note: '原訂 10/2~11/16，展延至 12/3（+17天）；已與 3-3 支付中樞（11/17 起）重疊 17 天！' },
+          { id: '32-fe-pay', name: '前端-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-10-23', end: '2026-12-18', note: '與前端-CP 完全同步開發' },
           { id: '32-pqm', name: 'PQM', category: 'dev', role: 'ext', start: '2026-08-19', end: '2026-10-16' },
           { id: '32-cd-1', name: 'CD', sub: '溢繳退費', category: 'dev', role: 'ext', start: '2026-09-02', end: '2026-11-13', origStart: '2026-09-02', origEnd: '2026-10-16', changed: true, note: '原訂 9/2~10/16，展延至 11/13（+28天）' },
           { id: '32-cd-2', name: 'CD', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-09-24', end: '2026-10-16', changed: true, note: 'Confluence 黃底標記更新項目' },
           { id: '32-crm', name: 'CRM', category: 'dev', role: 'ext', start: '2026-09-04', end: '2026-10-16' },
           { id: '32-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-09-19', end: '2026-09-22' },
           { id: '32-bp', name: 'BP', category: 'dev', role: 'ext', start: '2026-09-21', end: '2026-10-16' },
-          { id: '32-cesidp', name: 'CESIDP', category: 'dev', role: 'ext', start: '2026-09-21', end: '2026-11-27', origStart: '2026-09-21', origEnd: '2026-10-16', changed: true, note: '原訂 9/21~10/16，展延至 11/27（+42天）；與 MASA-CP 開發重疊至 11/27' },
+          { id: '32-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-09-21', end: '2026-11-27', origStart: '2026-09-21', origEnd: '2026-10-16', changed: true, note: '原訂 9/21~10/16，展延至 11/27（+42天）；與 MASA-CP 重疊至 11/27，並與 3-3 CESIDP（11/2 起）重疊 26 天！' },
           { id: '32-pm-1', name: 'PM', sub: 'ILP契變', category: 'dev', role: 'ext', start: '2026-09-23', end: '2026-10-16', changed: true, note: 'Confluence 黃底標記更新項目' },
           { id: '32-pm-2', name: 'PM', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-09-24', end: '2026-10-23', changed: true, note: 'Confluence 黃底標記更新項目' },
           { id: '32-edw', name: 'EDW', sub: 'RECON REPORT', category: 'dev', role: 'ext', start: '2026-10-16', end: '2026-12-31', origStart: '2026-10-02', origEnd: '2026-12-02', changed: true, risk: '跨入SIT', note: '原訂 10/2~12/2，延後至 10/16~12/31（+29天），已超出 12/21 SIT 起始日 11 天！' },
@@ -1955,9 +1994,9 @@
           { id: '33-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-09-14', end: '2026-10-30' },
           { id: '33-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-12-17', end: '2027-02-17', note: '緊接 3-2 MASA-CP（12/16 結束）零緩衝開工，共 63 天（含農曆春節期間）' },
           { id: '33-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-12-16', end: '2027-03-03', note: '比 3-2 前端-CP 提前 3 天啟動，一路開發至 3/3 SIT 前夕（78 天）' },
-          { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
+          { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
           { id: '33-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-10-28', end: '2027-01-13' },
-          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'ext', start: '2026-11-02', end: '2027-01-25' },
+          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-11-02', end: '2027-01-25', note: '與 3-2 CESIDP 重疊 26 天（11/2~11/27），全長 85 天' },
           { id: '33-club', name: '聚樂部', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-14' },
           { id: '33-icompass', name: '團險iCompass', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-11-30' },
           { id: '33-ec', name: '網投', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-07' },
@@ -1993,7 +2032,7 @@
         ],
         tasks: [
           { id: '34-req', name: '需求分析及規格', category: 'phase', phaseType: 'req', start: '2027-02-22', end: '2027-03-12' },
-          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
+          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', coreTag: '重點關注', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
           { id: '34-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-06-01', end: '2027-06-18' },
           { id: '34-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-06-19', end: '2027-07-30' },
           { id: '34-uatr', name: 'UAT(R)', sub: '含 8/2~8/13 黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-07-31', end: '2027-08-31' }
@@ -2021,7 +2060,7 @@
       }
     ];
 
-    // MASA / CP 戰情卡片定義
+    // 核心重點戰情卡片定義（MASA/CP、支付中樞、CESIDP）
     const CORE_TRACKS = [
       {
         key: 'MASA-CP',
@@ -2036,10 +2075,17 @@
         alert: '⚠ 3-1（10/22 結）隔天即接 3-2（10/23 起）；3-2（12/18 結）與 3-3（12/16 起）重疊 3 天！'
       },
       {
-        key: 'MASA/SSO-支付中樞',
-        title: 'MASA / SSO-支付中樞',
-        taskIds: ['32-masa-pay', '33-masa-pay'],
-        alert: '⚠ 3-2 展延 +17 天至 12/3，與 3-3（11/17 起）嚴重重疊 17 天（11/17~12/3）！'
+        key: '支付中樞',
+        title: '支付中樞（MASA/SSO・前端）',
+        taskIds: ['32-masa-pay', '32-fe-pay', '33-masa-pay'],
+        slotLabels: { '32-masa-pay': '後端', '32-fe-pay': '前端', '33-masa-pay': '後端' },
+        alert: '⚠ 3-2 後端展延 +17 天至 12/3，與 3-3（11/17 起）重疊 17 天；3-2 前端與前端-CP 同步至 12/18。'
+      },
+      {
+        key: 'CESIDP',
+        title: 'CESIDP 身分驗證',
+        taskIds: ['32-cesidp', '33-cesidp'],
+        alert: '⚠ 3-2 展延 +42 天至 11/27，與 3-3（11/2 起）嚴重重疊 26 天（11/2~11/27）！'
       }
     ];
 
@@ -2178,6 +2224,15 @@
       });
     });
 
+    // 共用搜尋比對邏輯（確保甘特圖篩選與戰情卡片跳轉一致）
+    function matchesSearchQuery(task, batch, query) {
+      if (!query) return true;
+      const batchCode = batch ? batch.code : (task.batchCode || '');
+      const batchName = batch ? batch.name : (task.batchName || '');
+      const hay = `${task.name} ${task.sub || ''} ${task.note || ''} ${batchCode} ${batchName}`.toLowerCase();
+      return hay.includes(query);
+    }
+
     // =========================================================================
     // 4. 渲染 MASA / CP 戰情總覽面板
     // =========================================================================
@@ -2205,10 +2260,14 @@
           }
           const days = durationDays(t.start, t.end);
           const changedTag = t.changed ? `<span class="delta-badge">展延</span>` : '';
+          const slotSub = track.slotLabels && track.slotLabels[id]
+            ? `<span style="font-size:10.5px;color:var(--core-accent);font-weight:600">${track.slotLabels[id]}</span>`
+            : '';
           return `
             <div class="focus-slot" data-jump="${t.id}">
               <div class="focus-slot-left">
                 <span class="batch-tag">${t.batchCode}</span>
+                ${slotSub}
                 <span class="focus-slot-dates">${formatShortDate(t.start)} ~ ${formatShortDate(t.end)}</span>
                 <span style="font-size:10.5px;color:var(--text-muted)" class="mono">(${days}天)</span>
                 ${changedTag}
@@ -2311,10 +2370,7 @@
           if (!state.showPhaseRows && t.category === 'phase') return false;
           if (state.onlyCore && t.role !== 'core' && t.category !== 'milestone') return false;
           if (state.onlyChanged && !t.changed) return false;
-          if (q) {
-            const hay = `${t.name} ${t.sub || ''} ${t.note || ''} ${batch.code} ${batch.name}`.toLowerCase();
-            if (!hay.includes(q)) return false;
-          }
+          if (!matchesSearchQuery(t, batch, q)) return false;
           return true;
         });
 
@@ -2340,7 +2396,7 @@
         }
 
         const isCollapsed = state.collapsedBatches.has(batch.id);
-        const coreCount = batch.tasks.filter(t => t.role === 'core').length;
+        const coreCount = tasks.filter(t => t.role === 'core').length;
 
         // PMO 總覽條（貼合專案管理部原圖）
         const pmoBarsHtml = batch.pmoPhases.map(p => {
@@ -2411,7 +2467,7 @@
                   <span class="group-name" title="${batch.name}">${batch.name}</span>
                 </div>
                 <div class="group-desc">
-                  ${tasks.length} 項目${coreCount > 0 ? ` · <strong style="color:var(--core-accent)">${coreCount} 項 MASA/CP</strong>` : ''}
+                  ${tasks.length} 項目${coreCount > 0 ? ` · <strong style="color:var(--core-accent)">${coreCount} 項重點</strong>` : ''}
                 </div>
               </div>
             </div>
@@ -2457,7 +2513,7 @@
 
             const riskHtml = t.risk ? `<span class="risk-badge">⚠ ${t.risk}</span>` : '';
             const roleBadge = isCore
-              ? `<span class="core-star">MASA/CP</span>`
+              ? `<span class="core-star">${t.coreTag || 'MASA/CP'}</span>`
               : (isAdj ? `<span class="adj-tag">支付前端</span>` : '');
 
             // 繪製右側軌道內容
@@ -2553,9 +2609,12 @@
         `;
       }
 
-      canvas.style.width = `calc(var(--sidebar-width) + ${trackWidth}px)`;
-      canvas.innerHTML = `
-        <div class="gantt-header">
+      const headerScroll = document.getElementById('ganttHeaderScroll');
+      const viewport = document.getElementById('ganttViewport');
+      const totalWidth = `calc(var(--sidebar-width) + ${trackWidth}px)`;
+
+      headerScroll.innerHTML = `
+        <div class="gantt-header" style="width:${totalWidth}">
           <div class="gantt-corner">
             <div class="gantt-corner-title">批次 ／ 模組與系統單位</div>
             <div class="gantt-corner-sub">點擊批次列可展開／收合細部模組</div>
@@ -2575,6 +2634,10 @@
             ` : ''}
           </div>
         </div>
+      `;
+
+      canvas.style.width = totalWidth;
+      canvas.innerHTML = `
         <div class="gantt-body">
           <div class="grid-overlay" style="width:${trackWidth}px">
             ${gridHtml}
@@ -2593,6 +2656,7 @@
         </div>
       `;
 
+      headerScroll.scrollLeft = viewport.scrollLeft;
       bindGanttEvents();
       syncGuideVisuals();
     }
@@ -2617,7 +2681,7 @@
             <div class="batch-card-title">${b.pmoNote || b.name}</div>
             <div class="batch-card-dates">
               <div>開發建置總覽：<strong class="mono">${formatFullDate(b.devWindow.start)} ~ ${formatFullDate(b.devWindow.end)}</strong></div>
-              <div>MASA / CP 區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
+              <div>重點模組區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
             </div>
           </div>
         `;
@@ -2649,7 +2713,7 @@
       tooltip.innerHTML = `
         <div class="tooltip-head">
           <div class="tooltip-title">${data.title}</div>
-          ${data.isCore ? '<span class="core-star">MASA/CP</span>' : ''}
+          ${data.isCore ? `<span class="core-star">${data.coreTag || 'MASA/CP'}</span>` : ''}
         </div>
         <div class="tooltip-grid">
           <span class="tooltip-key">${isMilestone ? '目標日期' : '時程區間'}</span>
@@ -2743,7 +2807,27 @@
       if (!t) return;
       state.activeBatches.add(t.batchId);
       state.collapsedBatches.delete(t.batchId);
+
+      // 若現行篩選條件會隱藏目標任務，自動解除對應篩選以確保可定位與高亮
+      if (state.onlyChanged && !t.changed) {
+        state.onlyChanged = false;
+        document.getElementById('btnOnlyChanged').classList.remove('active');
+      }
+      if (state.onlyCore && t.role !== 'core' && t.category !== 'milestone') {
+        state.onlyCore = false;
+        document.getElementById('btnOnlyCore').classList.remove('active');
+      }
+      const q = state.search.trim().toLowerCase();
+      if (q && !matchesSearchQuery(t, null, q)) {
+        state.search = '';
+        const si = document.getElementById('searchInput');
+        const sc = document.getElementById('searchClear');
+        if (si) si.value = '';
+        if (sc) sc.style.display = 'none';
+      }
+
       syncBatchChips();
+      updateToggleAllBtn();
       state.selectedTaskId = null; // 確保打開而不是 toggle 關閉
       openInspector(taskId);
 
@@ -2817,7 +2901,7 @@
         const delta = diffDays(state.today, state.guideDate);
         const deltaStr = delta === 0 ? '與今日相同' : (delta > 0 ? `距今日 +${delta} 天` : `距今日 ${delta} 天`);
         pill.style.display = 'inline-flex';
-        pill.textContent = `對齊線 ${formatFullDate(state.guideDate)} (${getWeekdayZh(state.guideDate)}) · ${deltaStr} · 開發中 ${activeDevCount} 項（含 MASA/CP ${activeCoreCount} 項）`;
+        pill.textContent = `對齊線 ${formatFullDate(state.guideDate)} (${getWeekdayZh(state.guideDate)}) · ${deltaStr} · 開發中 ${activeDevCount} 項（含重點 ${activeCoreCount} 項）`;
       }
     }
 
@@ -2926,6 +3010,7 @@
             origStart: t.origStart,
             origEnd: t.origEnd,
             isCore: t.role === 'core',
+            coreTag: t.coreTag,
             risk: Boolean(t.risk),
             note: t.note
           });
@@ -2971,8 +3056,12 @@
 
     function scrollToToday(smooth = true) {
       const viewport = document.getElementById('ganttViewport');
+      const headerScroll = document.getElementById('ganttHeaderScroll');
       const x = Math.max(0, dateToX(state.today) - (viewport.clientWidth - 324) * 0.35);
       viewport.scrollTo({ left: x, behavior: smooth ? 'smooth' : 'auto' });
+      if (!smooth && headerScroll) {
+        headerScroll.scrollLeft = viewport.scrollLeft;
+      }
     }
 
     // 綁定全域控制列
@@ -3107,6 +3196,45 @@
       document.getElementById('inspectorBar').classList.remove('open');
       renderGantt();
     });
+
+    // 凍結表頭高度計算（緊貼頂部導覽列）與橫向捲動雙向同步
+    (function enableStickyHeaderSync() {
+      const topbar = document.querySelector('.topbar');
+      const vp = document.getElementById('ganttViewport');
+      const headerScroll = document.getElementById('ganttHeaderScroll');
+
+      const syncTopbarHeight = () => {
+        if (!topbar) return;
+        // 向下取整避免高 DPI 螢幕產生 1px 縫隙
+        const h = Math.floor(topbar.getBoundingClientRect().height);
+        document.documentElement.style.setProperty('--topbar-height', `${h}px`);
+      };
+
+      syncTopbarHeight();
+      if (topbar && typeof ResizeObserver !== 'undefined') {
+        new ResizeObserver(syncTopbarHeight).observe(topbar);
+      }
+      window.addEventListener('resize', syncTopbarHeight);
+
+      let syncing = false;
+      vp.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        if (headerScroll.scrollLeft !== vp.scrollLeft) {
+          headerScroll.scrollLeft = vp.scrollLeft;
+        }
+        syncing = false;
+      }, { passive: true });
+
+      headerScroll.addEventListener('scroll', () => {
+        if (syncing) return;
+        syncing = true;
+        if (vp.scrollLeft !== headerScroll.scrollLeft) {
+          vp.scrollLeft = headerScroll.scrollLeft;
+        }
+        syncing = false;
+      }, { passive: true });
+    })();
 
     // 滑鼠按住拖曳橫向捲動甘特圖
     (function enableDragPan() {
