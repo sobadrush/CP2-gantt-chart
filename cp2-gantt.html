@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CP 2.0 專案第三階段 — 模組細部互動甘特圖</title>
+  <title>CP 2.0 ＆ CP APP 2.0 — 模組細部互動甘特圖</title>
   <style>
     :root {
       --bg-canvas: #F8FAFC;
@@ -491,18 +491,12 @@
     .focus-body {
       padding: 14px 20px 16px;
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(330px, 1fr));
       gap: 14px;
     }
 
     .focus-panel.collapsed .focus-body {
       display: none;
-    }
-
-    @media (max-width: 1280px) {
-      .focus-body {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
     }
 
     @media (max-width: 768px) {
@@ -551,6 +545,8 @@
       background: var(--core-row-bg);
       color: var(--core-accent);
       border: 1px solid var(--core-border);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .focus-pill.warn {
@@ -586,8 +582,9 @@
     .focus-slot-left {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       min-width: 0;
+      flex-wrap: wrap;
     }
 
     .batch-tag {
@@ -599,6 +596,7 @@
       background: var(--bg-subtle);
       color: var(--text-primary);
       flex-shrink: 0;
+      white-space: nowrap;
     }
 
     .focus-slot-dates {
@@ -606,6 +604,7 @@
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-primary);
+      white-space: nowrap;
     }
 
     .focus-slot-status {
@@ -1122,6 +1121,10 @@
       background: #64748B;
     }
 
+    .group-code.batch-app {
+      background: #0F766E;
+    }
+
     .group-code.batch-global {
       background: #1E293B;
     }
@@ -1613,11 +1616,11 @@
     /* ==================== 底部批次對照摘要 & 點擊詳情抽屜 ==================== */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (max-width: 1100px) {
+    @media (max-width: 1024px) {
       .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
@@ -1741,9 +1744,9 @@
         <div class="brand">
           <div class="brand-badge">CP 2.0</div>
           <div class="brand-title">
-            <h1>第三階段專案時程與各模組開發甘特圖</h1>
+            <h1>CP 2.0 第三階段 ＆ CP APP 2.0 模組開發甘特圖</h1>
             <div class="brand-meta">
-              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10 · 2026-11-26 更新）</span>
+              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055</span>
               <span>|</span>
               <span>時間跨度：<strong class="mono">2026/07/01 ~ 2027/09/30</strong></span>
             </div>
@@ -1751,8 +1754,8 @@
         </div>
 
         <div class="topbar-actions">
-          <button id="btnOnlyCore" class="btn btn-core" title="僅顯示 MASA/CP、支付中樞、CESIDP 相關開發與里程碑">
-            ● 只看重點模組
+          <button id="btnOnlyCore" class="btn btn-core" title="僅顯示 MASA/CP、CP APP、支付中樞、CESIDP 相關開發與里程碑">
+            ● 只看主責模組
           </button>
           <button id="btnOnlyChanged" class="btn" title="僅顯示 Confluence 表格中有刪除線／黃底異動的項目">
             僅看異動/展延
@@ -1775,6 +1778,8 @@
           <span class="chip active" data-batch="3-2"><span class="chip-dot" style="background:#1D4ED8"></span>3-2 ILP契變/RECON</span>
           <span class="chip active" data-batch="3-3"><span class="chip-dot" style="background:#475569"></span>3-3 SSO/外溢/會員</span>
           <span class="chip active" data-batch="3-4"><span class="chip-dot" style="background:#64748B"></span>3-4 雙因子等13項</span>
+          <span class="chip active" data-batch="app-1"><span class="chip-dot" style="background:#0F766E"></span>APP-I 第一階段</span>
+          <span class="chip active" data-batch="app-2"><span class="chip-dot" style="background:#0E7490"></span>APP-II 第二階段</span>
           <span class="chip active" data-batch="global"><span class="chip-dot" style="background:#0F172A"></span>全專案整合上線</span>
         </div>
 
@@ -1783,9 +1788,9 @@
             <input type="checkbox" id="chkGhost" checked style="display:none" />
             <span>原訂時程對照</span>
           </label>
-          <label class="chip active" id="chipSortCore" title="將 MASA/CP、支付中樞、CESIDP 核心模組置頂於各批次最上方">
+          <label class="chip active" id="chipSortCore" title="將 MASA/CP、CP APP、支付中樞、CESIDP 主責模組置頂於各批次最上方">
             <input type="checkbox" id="chkSortCore" checked style="display:none" />
-            <span>重點模組置頂</span>
+            <span>主責模組置頂</span>
           </label>
           <label class="chip active" id="chipPhaseRows" title="在展開的批次內顯示需求/SIT/UAT/上線列">
             <input type="checkbox" id="chkPhaseRows" checked style="display:none" />
@@ -1808,7 +1813,7 @@
 
           <div class="search-wrap">
             <span class="search-icon">⌕</span>
-            <input type="text" id="searchInput" class="search-input" placeholder="搜尋模組（如 EDW、MASA）" />
+            <input type="text" id="searchInput" class="search-input" placeholder="搜尋模組（如 APP、EDW、MASA）" />
             <button id="searchClear" class="search-clear" title="清除">✕</button>
           </div>
         </div>
@@ -1817,12 +1822,12 @@
 
     <!-- ==================== 主工作區 ==================== -->
     <main class="main-container">
-      <!-- 核心重點專屬戰情總覽 -->
+      <!-- 主責模組專屬戰情總覽 -->
       <section class="focus-panel" id="focusPanel">
         <div class="focus-header" id="focusToggle">
           <div class="focus-header-left">
-            <span class="focus-title">MASA / CP・支付中樞・CESIDP 核心開發時程總覽</span>
-            <span class="focus-subtitle">快速掌握最直接相關的四條主線（點擊任一時段直接定位並高亮甘特圖）</span>
+            <span class="focus-title">主責模組核心開發時程總覽</span>
+            <span class="focus-subtitle">快速掌握 MASA/CP、CP APP、支付中樞、CESIDP 五條主線（點擊任一時段直接定位並高亮甘特圖）</span>
           </div>
           <span class="btn" style="height:24px;font-size:11px;pointer-events:none" id="focusToggleLabel">收合面板</span>
         </div>
@@ -1834,7 +1839,7 @@
       <!-- 圖例說明 -->
       <div class="legend-bar">
         <div class="legend-items">
-          <span class="legend-item"><span class="legend-swatch" style="background:var(--core-grad)"></span><strong>核心重點高亮（MASA/CP・支付中樞・CESIDP）</strong></span>
+          <span class="legend-item"><span class="legend-swatch" style="background:var(--core-grad)"></span><strong>主責模組高亮（MASA/CP・CP APP・支付中樞・CESIDP）</strong></span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--ext-bar)"></span>外圍協力系統模組</span>
           <span class="legend-item"><span class="legend-swatch ghost"></span>原訂時程（已調整/展延）</span>
           <span class="legend-item"><span class="legend-swatch" style="background:var(--phase-dev)"></span>PMO 總覽開發建置窗口</span>
@@ -2032,10 +2037,72 @@
         ],
         tasks: [
           { id: '34-req', name: '需求分析及規格', category: 'phase', phaseType: 'req', start: '2027-02-22', end: '2027-03-12' },
-          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', coreTag: '重點關注', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
+          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', coreTag: '主責關注', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
           { id: '34-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-06-01', end: '2027-06-18' },
           { id: '34-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-06-19', end: '2027-07-30' },
           { id: '34-uatr', name: 'UAT(R)', sub: '含 8/2~8/13 黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-07-31', end: '2027-08-31' }
+        ]
+      },
+      {
+        id: 'app-1',
+        code: 'APP-I',
+        name: 'CP APP 2.0 第一階段（SSO / 尊榮臻鑽 / 南山聚樂部等）',
+        pmoNote: 'NSL2026_0010 · CP APP 2.0 第一階段（Q: 2.5個月，R: 1.5個月）',
+        targetGoLive: '2027-05-22',
+        devWindow: { start: '2026-09-14', end: '2026-12-16' },
+        pmoPhases: [
+          { label: '需求分析', start: '2026-08-10', end: '2026-09-11', type: 'req' },
+          { label: '系統開發建置（整體開發 · 5個模組見下方）', start: '2026-09-14', end: '2026-12-16', type: 'dev' },
+          { label: 'SIT (Q環境)', start: '2026-12-17', end: '2027-01-21', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-01-22', end: '2027-04-09', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-04-10', end: '2027-05-21', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '壓力測試 / 黑白箱 (4/10~5/21)', start: '2027-04-10', end: '2027-05-21' }
+        ],
+        milestones: [
+          { label: '5/22 上線(P)', date: '2027-05-22', goLive: false }
+        ],
+        tasks: [
+          { id: 'app1-req', name: '需求分析', sub: 'I055 FS規格書', category: 'phase', phaseType: 'req', start: '2026-08-10', end: '2026-09-11' },
+          { id: 'app1-cp-app', name: 'CP APP 2.0', category: 'dev', role: 'core', coreTag: 'CP APP', start: '2026-09-14', end: '2026-12-16', note: 'SR 3000022622 / 3000022627 / 3000022727；APP 第一階段核心開發，與 CP 2.0 3-1/3-2 全程並行' },
+          { id: 'app1-web', name: 'CP 2.0 Web', sub: 'APP WebView', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2026-09-29', end: '2026-12-09', note: 'SR 3000022623 / 3000022628 / 3000022728；Web 透過 user-agent 提供 CP APP 畫面，與 3-1/3-2 前端-CP 重疊' },
+          { id: 'app1-masa', name: 'MASA', sub: 'APP-I', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2026-11-16', end: '2026-12-09', note: 'SR 3000022624 / 3000022629 / 3000022729；與 CP 2.0 3-2 MASA-CP（10/18~12/16）完全重疊 24 天' },
+          { id: 'app1-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-09-14', end: '2026-10-29', note: 'SR 3000022625 / 3000022630 / 3000022730' },
+          { id: 'app1-ga4', name: 'GA4 埋碼', category: 'dev', role: 'ext', start: '2026-12-02', end: '2026-12-16', note: 'SR 3000022631（GA4+GTM）' },
+          { id: 'app1-sit', name: 'SIT (Q 環境)', sub: '1/22 Q交測', category: 'phase', phaseType: 'sit', start: '2026-12-17', end: '2027-01-21' },
+          { id: 'app1-uatq', name: 'UAT(Q)', sub: '2.5個月 · 1/22 Q交測起', category: 'phase', phaseType: 'uatq', start: '2027-01-22', end: '2027-04-09' },
+          { id: 'app1-uatr', name: 'UAT(R)', sub: '1.5個月 · 含壓測/黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-04-10', end: '2027-05-21' },
+          { id: 'app1-p', name: '上線(P)', category: 'milestone', date: '2027-05-22', note: '5/21 佈署上線、Target 5/22 上線（實際上線日期依程式大上版規劃）' }
+        ]
+      },
+      {
+        id: 'app-2',
+        code: 'APP-II',
+        name: 'CP APP 2.0 第二階段',
+        pmoNote: '來源：Jira S004-2085 甘特圖（尚未展開各模組細項）',
+        targetGoLive: '2027-08-06',
+        devWindow: { start: '2027-01-20', end: '2027-04-16' },
+        pmoPhases: [
+          { label: '需求分析', start: '2026-12-17', end: '2027-01-19', type: 'req' },
+          { label: '系統開發建置（待補細項）', start: '2027-01-20', end: '2027-04-16', type: 'dev' },
+          { label: 'SIT', start: '2027-04-17', end: '2027-05-20', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-05-21', end: '2027-07-09', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-07-10', end: '2027-07-30', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '壓力測試 / 黑白箱 (7/10~7/30)', start: '2027-07-10', end: '2027-07-30' }
+        ],
+        milestones: [
+          { label: '8/6 上線(P)', date: '2027-08-06', goLive: false }
+        ],
+        tasks: [
+          { id: 'app2-req', name: '需求分析', sub: '起日依甘特圖暫估', category: 'phase', phaseType: 'req', start: '2026-12-17', end: '2027-01-19', note: 'S004-2085 甘特圖標示結束日為 2027/1/19，起日依圖面位置暫估自 2026/12/17 起' },
+          { id: 'app2-dev', name: 'CP APP 2.0 開發建置（總覽）', sub: '待補各模組細項', category: 'dev', role: 'core', coreTag: 'CP APP', start: '2027-01-20', end: '2027-04-16', note: 'CP APP 第二階段系統開發建置，與 APP-I UAT(Q)（1/22~4/9）及 CP 2.0 3-3/3-4 開發並行' },
+          { id: 'app2-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-04-17', end: '2027-05-20' },
+          { id: 'app2-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-05-21', end: '2027-07-09' },
+          { id: 'app2-uatr', name: 'UAT(R)', sub: '含壓測/黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-07-10', end: '2027-07-30' },
+          { id: 'app2-p', name: '上線(P)', category: 'milestone', date: '2027-08-06', note: '7/30 佈署上線、Target 8/6 上線（實際上線日期依程式大上版規劃）' }
         ]
       },
       {
@@ -2054,25 +2121,34 @@
         ],
         tasks: [
           { id: 'gl-usability', name: '易用性測試', category: 'phase', phaseType: 'ext', start: '2027-06-01', end: '2027-07-31' },
-          { id: 'gl-closed', name: '封測與佈署作業', category: 'phase', phaseType: 'closed', start: '2027-08-01', end: '2027-08-31' },
-          { id: 'gl-open', name: '正式對外上線（3-1 / 3-2 / 3-3 / 3-4）', category: 'milestone', date: '2027-09-01', goLive: true, note: '全批次正式對外開放上線日' }
+          { id: 'gl-closed', name: '封測與佈署作業', category: 'phase', phaseType: 'closed', start: '2027-08-01', end: '2027-08-31', note: 'CP 2.0 封測為 8/1~8/31；CP APP 2.0 封測為 8/9~8/31' },
+          { id: 'gl-open', name: '正式對外上線（CP 2.0 & CP APP 2.0）', category: 'milestone', date: '2027-09-01', goLive: true, note: '全批次正式對外開放上線日' }
         ]
       }
     ];
 
-    // 核心重點戰情卡片定義（MASA/CP、支付中樞、CESIDP）
+    // 主責模組戰情卡片定義（MASA/CP、CP APP、支付中樞、CESIDP）
     const CORE_TRACKS = [
       {
         key: 'MASA-CP',
         title: 'MASA-CP 後端核心',
-        taskIds: ['31-masa-cp', '32-masa-cp', '33-masa-cp'],
-        alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝無縫銜接；3-1 到 3-2 僅間隔 10 天。'
+        taskIds: ['31-masa-cp', '32-masa-cp', 'app1-masa', '33-masa-cp'],
+        slotLabels: { 'app1-masa': 'APP' },
+        alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝；APP-I MASA（11/16~12/9）與 3-2 完全重疊 24 天！'
       },
       {
         key: '前端-CP',
         title: '前端-CP 開發線',
-        taskIds: ['31-fe-cp', '32-fe-cp', '33-fe-cp'],
-        alert: '⚠ 3-1（10/22 結）隔天即接 3-2（10/23 起）；3-2（12/18 結）與 3-3（12/16 起）重疊 3 天！'
+        taskIds: ['31-fe-cp', '32-fe-cp', 'app1-web', '33-fe-cp'],
+        slotLabels: { 'app1-web': 'APP Web' },
+        alert: '⚠ 3-2 與 3-3 重疊 3 天；APP-I Web（9/29~12/9）與 3-1/3-2 前端-CP 全程並行！'
+      },
+      {
+        key: 'CP APP',
+        title: 'CP APP 開發線',
+        taskIds: ['app1-cp-app', 'app2-dev'],
+        slotLabels: { 'app1-cp-app': 'APP 2.0', 'app2-dev': '第二階段' },
+        alert: '⚠ APP-I 開發（9/14~12/16）與 CP 2.0 3-1/3-2 並行；APP-II 開發（1/20~4/16）與 APP-I UAT(Q) 幾乎全程重疊！'
       },
       {
         key: '支付中樞',
@@ -2205,7 +2281,7 @@
       sortCoreFirst: true,
       showPhaseRows: true,
       showGuide: true,
-      activeBatches: new Set(['3-1', '3-2', '3-3', '3-4', 'global']),
+      activeBatches: new Set(['3-1', '3-2', '3-3', '3-4', 'app-1', 'app-2', 'global']),
       collapsedBatches: new Set(),
       search: '',
       today: detectedToday,
@@ -2455,7 +2531,9 @@
           `;
         }).join('');
 
-        const codeClass = batch.id === '3-4' ? 'batch-34' : (batch.id === 'global' ? 'batch-global' : '');
+        const codeClass = batch.id === '3-4'
+          ? 'batch-34'
+          : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'global' ? 'batch-global' : ''));
 
         rowsHtml += `
           <div class="gantt-group-header ${isCollapsed ? 'collapsed' : ''}" data-group="${batch.id}">
@@ -2467,7 +2545,7 @@
                   <span class="group-name" title="${batch.name}">${batch.name}</span>
                 </div>
                 <div class="group-desc">
-                  ${tasks.length} 項目${coreCount > 0 ? ` · <strong style="color:var(--core-accent)">${coreCount} 項重點</strong>` : ''}
+                  ${tasks.length} 項目${coreCount > 0 ? ` · <strong style="color:var(--core-accent)">${coreCount} 項主責</strong>` : ''}
                 </div>
               </div>
             </div>
@@ -2675,13 +2753,13 @@
         return `
           <div class="batch-card">
             <div class="batch-card-head">
-              <span class="group-code ${b.id === '3-4' ? 'batch-34' : ''}">${b.code}</span>
+              <span class="group-code ${b.id === '3-4' ? 'batch-34' : (b.id.startsWith('app-') ? 'batch-app' : '')}">${b.code}</span>
               <span class="mono" style="font-size:11px;font-weight:700;color:var(--warn-color)">Target ${formatFullDate(b.targetGoLive)}</span>
             </div>
             <div class="batch-card-title">${b.pmoNote || b.name}</div>
             <div class="batch-card-dates">
               <div>開發建置總覽：<strong class="mono">${formatFullDate(b.devWindow.start)} ~ ${formatFullDate(b.devWindow.end)}</strong></div>
-              <div>重點模組區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
+              <div>主責模組區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
             </div>
           </div>
         `;
@@ -2901,7 +2979,7 @@
         const delta = diffDays(state.today, state.guideDate);
         const deltaStr = delta === 0 ? '與今日相同' : (delta > 0 ? `距今日 +${delta} 天` : `距今日 ${delta} 天`);
         pill.style.display = 'inline-flex';
-        pill.textContent = `對齊線 ${formatFullDate(state.guideDate)} (${getWeekdayZh(state.guideDate)}) · ${deltaStr} · 開發中 ${activeDevCount} 項（含重點 ${activeCoreCount} 項）`;
+        pill.textContent = `對齊線 ${formatFullDate(state.guideDate)} (${getWeekdayZh(state.guideDate)}) · ${deltaStr} · 開發中 ${activeDevCount} 項（含主責 ${activeCoreCount} 項）`;
       }
     }
 
