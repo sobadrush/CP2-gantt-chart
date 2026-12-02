@@ -1613,20 +1613,54 @@
       font-weight: 600;
     }
 
-    /* ==================== 底部批次對照摘要 & 點擊詳情抽屜 ==================== */
+    /* ==================== 底部各階段關鍵時程表 & 點擊詳情抽屜 ==================== */
+    .schedule-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .schedule-section-title {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .schedule-section-title h2 {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .schedule-section-title span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .schedule-section-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 12px;
     }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1120px) {
       .summary-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
     }
 
-    @media (max-width: 640px) {
+    @media (max-width: 680px) {
       .summary-grid {
         grid-template-columns: 1fr;
       }
@@ -1636,30 +1670,220 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-hair);
       border-radius: var(--radius-md);
-      padding: 12px 14px;
+      padding: 13px 14px;
       box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
 
     .batch-card-head {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 6px;
+      gap: 8px;
     }
 
     .batch-card-title {
       font-size: 12.5px;
       font-weight: 700;
-      margin-bottom: 6px;
+      color: var(--text-primary);
+      line-height: 1.35;
+    }
+
+    .stage-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+    }
+
+    .stage-table tr {
+      border-top: 1px solid var(--border-hair);
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+
+    .stage-table tr:hover {
+      background: var(--ext-row-hover);
+    }
+
+    .stage-table td {
+      padding: 5px 4px;
+      vertical-align: middle;
+    }
+
+    .stage-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .stage-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .stage-date-cell {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .stage-dur-cell {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    .stage-status-dot {
+      display: inline-block;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 9.5px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    /* ==================== 各階段關鍵時程總表 Modal ==================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 14, 22, 0.62);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-dialog {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-float);
+      width: min(1240px, 100%);
+      max-height: calc(100vh - 40px);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--bg-header);
+    }
+
+    .modal-title-wrap h3 {
+      font-size: 15px;
+      font-weight: 700;
       color: var(--text-primary);
     }
 
-    .batch-card-dates {
-      font-size: 11px;
-      color: var(--text-secondary);
+    .modal-title-wrap p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .modal-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .modal-body {
+      padding: 16px 20px 20px;
+      overflow: auto;
+    }
+
+    .matrix-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      min-width: 860px;
+    }
+
+    .matrix-table th,
+    .matrix-table td {
+      border: 1px solid var(--border-hair);
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .matrix-table thead th {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-weight: 700;
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .matrix-table tbody th {
+      background: var(--bg-header);
+      color: var(--text-primary);
+      font-weight: 700;
+      white-space: nowrap;
+      width: 128px;
+    }
+
+    .matrix-cell-btn {
       display: flex;
       flex-direction: column;
       gap: 3px;
+      cursor: pointer;
+      border-radius: 5px;
+      padding: 3px 4px;
+      margin: -3px -4px;
+      transition: background 0.12s ease;
+    }
+
+    .matrix-cell-btn:hover {
+      background: var(--core-row-bg);
+    }
+
+    .matrix-cell-dates {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .matrix-cell-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .modal-cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 12px;
     }
 
     .inspector-bar {
@@ -1759,6 +1983,9 @@
           </button>
           <button id="btnOnlyChanged" class="btn" title="僅顯示 Confluence 表格中有刪除線／黃底異動的項目">
             僅看異動/展延
+          </button>
+          <button id="btnScheduleModal" class="btn" title="開啟各階段關鍵時程總表（支援跨階段比較與複製 Markdown）">
+            關鍵時程表
           </button>
           <div class="segmented" id="zoomGroup" title="切換時間軸縮放密度">
             <button data-zoom="compact">全貌</button>
@@ -1869,11 +2096,46 @@
         </div>
       </section>
 
-      <!-- 專案管理部批次功能對照摘要卡 -->
-      <section class="summary-grid" id="summaryGrid">
-        <!-- JS 動態渲染 -->
+      <!-- 各階段關鍵時程表 -->
+      <section aria-label="各階段關鍵時程表">
+        <div class="schedule-section-head">
+          <div class="schedule-section-title">
+            <h2>各階段關鍵時程表</h2>
+            <span>彙整各批次關鍵時間區間與工期（日曆天／工作日），點擊任一列可定位甘特圖</span>
+          </div>
+          <div class="schedule-section-actions">
+            <button id="btnOpenMatrix" class="btn">跨階段比較總表</button>
+            <button id="btnCopyScheduleMd" class="btn">複製 Markdown 表格</button>
+          </div>
+        </div>
+        <div class="summary-grid" id="summaryGrid" style="margin-top:10px">
+          <!-- JS 動態渲染 -->
+        </div>
       </section>
     </main>
+  </div>
+
+  <!-- 各階段關鍵時程總表 Modal -->
+  <div class="modal-backdrop" id="scheduleModal" role="dialog" aria-modal="true" aria-labelledby="scheduleModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="scheduleModalTitle">各階段關鍵時程總表</h3>
+          <p>對照 CP 2.0（3-1 ~ 3-4）、CP APP 2.0（APP-I / APP-II）與全案整合測試之關鍵時間節點</p>
+        </div>
+        <div class="modal-header-actions">
+          <div class="segmented" id="modalModeGroup">
+            <button data-mode="matrix" class="active">跨階段比較表</button>
+            <button data-mode="cards">分階段明細</button>
+          </div>
+          <button id="btnModalCopyMd" class="btn">複製 Markdown</button>
+          <button id="btnModalClose" class="btn">關閉</button>
+        </div>
+      </div>
+      <div class="modal-body" id="scheduleModalBody">
+        <!-- JS 動態渲染 -->
+      </div>
+    </div>
   </div>
 
   <!-- 浮動精密 Tooltip -->
@@ -2740,30 +3002,285 @@
     }
 
     // =========================================================================
-    // 6. 渲染底部專案管理部批次功能摘要卡
+    // 6. 各階段關鍵時程表提取、底部卡片與總表 Modal
     // =========================================================================
-    function renderSummaryCards() {
-      const grid = document.getElementById('summaryGrid');
-      const items = BATCHES.filter(b => b.id !== 'global');
-      grid.innerHTML = items.map(b => {
-        const coreTasks = b.tasks.filter(t => t.role === 'core');
-        const coreRange = coreTasks.length > 0
-          ? `${formatShortDate(coreTasks.reduce((min, t) => t.start < min ? t.start : min, coreTasks[0].start))} ~ ${formatShortDate(coreTasks.reduce((max, t) => t.end > max ? t.end : max, coreTasks[0].end))}`
-          : '—';
+    const STAGE_COLORS = {
+      req: 'var(--phase-req)',
+      dev: 'var(--phase-dev)',
+      core: 'var(--core-accent)',
+      sit: 'var(--phase-sit)',
+      uatq: 'var(--phase-uatq)',
+      uatr: 'var(--phase-uatr)',
+      subband: '#64748B',
+      ext: 'var(--phase-ext-test)',
+      closed: 'var(--phase-closed)',
+      golive: 'var(--warn-color)'
+    };
+
+    function getStageStatus(startStr, endStr) {
+      const todayMs = parseUTC(state.today);
+      const sMs = parseUTC(startStr);
+      const eMs = parseUTC(endStr);
+      if (todayMs > eMs) {
+        return { label: '已完成', cls: 'status-done' };
+      }
+      if (todayMs >= sMs && todayMs <= eMs) {
+        if (sMs === eMs) return { label: '今日', cls: 'status-active' };
+        const pct = Math.min(100, Math.max(1, Math.round(((todayMs - sMs) / (eMs - sMs + DAY_MS)) * 100)));
+        return { label: `進行中 ${pct}%`, cls: 'status-active' };
+      }
+      const left = Math.round((sMs - todayMs) / DAY_MS);
+      return { label: `${left} 天後`, cls: 'status-upcoming' };
+    }
+
+    function getBatchKeyStages(batch) {
+      const stages = [];
+      const findPhase = (type) => (batch.pmoPhases || []).find(p => p.type === type);
+
+      if (batch.id === 'global') {
+        const ext = findPhase('ext');
+        if (ext) stages.push({ key: 'ext', name: '易用性測試', color: STAGE_COLORS.ext, start: ext.start, end: ext.end });
+        const closed = findPhase('closed');
+        if (closed) stages.push({ key: 'closed', name: '封測與佈署', color: STAGE_COLORS.closed, start: closed.start, end: closed.end });
+        if (batch.targetGoLive) {
+          stages.push({ key: 'golive', name: '對外開放', color: STAGE_COLORS.golive, start: batch.targetGoLive, end: batch.targetGoLive, isMilestone: true });
+        }
+        return stages;
+      }
+
+      const req = findPhase('req');
+      if (req) stages.push({ key: 'req', name: '需求分析', color: STAGE_COLORS.req, start: req.start, end: req.end });
+
+      const dev = findPhase('dev');
+      if (dev) {
+        stages.push({ key: 'dev', name: '系統開發建置', color: STAGE_COLORS.dev, start: dev.start, end: dev.end });
+      } else if (batch.devWindow) {
+        stages.push({ key: 'dev', name: '系統開發建置', color: STAGE_COLORS.dev, start: batch.devWindow.start, end: batch.devWindow.end });
+      }
+
+      const coreTasks = batch.tasks.filter(t => t.role === 'core' && t.start && t.end);
+      if (coreTasks.length > 0) {
+        const cStart = coreTasks.reduce((min, t) => t.start < min ? t.start : min, coreTasks[0].start);
+        const cEnd = coreTasks.reduce((max, t) => t.end > max ? t.end : max, coreTasks[0].end);
+        stages.push({ key: 'core', name: '主責模組區間', color: STAGE_COLORS.core, start: cStart, end: cEnd });
+      }
+
+      const sit = findPhase('sit');
+      if (sit) stages.push({ key: 'sit', name: 'SIT', color: STAGE_COLORS.sit, start: sit.start, end: sit.end });
+
+      const uatq = findPhase('uatq');
+      if (uatq) stages.push({ key: 'uatq', name: 'UAT(Q)', color: STAGE_COLORS.uatq, start: uatq.start, end: uatq.end });
+
+      const uatr = findPhase('uatr');
+      if (uatr) stages.push({ key: 'uatr', name: 'UAT(R)', color: STAGE_COLORS.uatr, start: uatr.start, end: uatr.end });
+
+      if (batch.subBands && batch.subBands.length > 0) {
+        const sb = batch.subBands[0];
+        stages.push({ key: 'subband', name: '壓測／黑白箱', color: STAGE_COLORS.subband, start: sb.start, end: sb.end });
+      }
+
+      if (batch.targetGoLive) {
+        stages.push({ key: 'golive', name: '上線(P)', color: STAGE_COLORS.golive, start: batch.targetGoLive, end: batch.targetGoLive, isMilestone: true });
+      }
+      return stages;
+    }
+
+    function formatStageDateRange(st) {
+      return st.isMilestone ? formatFullDate(st.start) : `${formatFullDate(st.start)} ~ ${formatFullDate(st.end)}`;
+    }
+
+    function formatStageDuration(st) {
+      if (st.isMilestone) return '里程碑';
+      return `${durationDays(st.start, st.end)}天 / ${countWorkdays(st.start, st.end)}工作日`;
+    }
+
+    function jumpToBatchStage(batchId, startDate) {
+      state.activeBatches.add(batchId);
+      state.collapsedBatches.delete(batchId);
+      syncBatchChips();
+      updateToggleAllBtn();
+      renderGantt();
+
+      const viewport = document.getElementById('ganttViewport');
+      const targetX = Math.max(0, dateToX(startDate) - 160);
+      viewport.scrollTo({ left: targetX, behavior: 'smooth' });
+
+      const groupEl = document.querySelector(`.gantt-group-header[data-group="${batchId}"]`);
+      if (groupEl) {
+        groupEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+
+    function renderBatchScheduleCardHtml(batch) {
+      const stages = getBatchKeyStages(batch);
+      const codeClass = batch.id === '3-4'
+        ? 'batch-34'
+        : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'global' ? 'batch-global' : ''));
+      const rows = stages.map(st => {
+        const status = getStageStatus(st.start, st.end);
         return `
-          <div class="batch-card">
-            <div class="batch-card-head">
-              <span class="group-code ${b.id === '3-4' ? 'batch-34' : (b.id.startsWith('app-') ? 'batch-app' : '')}">${b.code}</span>
-              <span class="mono" style="font-size:11px;font-weight:700;color:var(--warn-color)">Target ${formatFullDate(b.targetGoLive)}</span>
-            </div>
-            <div class="batch-card-title">${b.pmoNote || b.name}</div>
-            <div class="batch-card-dates">
-              <div>開發建置總覽：<strong class="mono">${formatFullDate(b.devWindow.start)} ~ ${formatFullDate(b.devWindow.end)}</strong></div>
-              <div>主責模組區間：<strong class="mono" style="color:var(--core-accent)">${coreRange}</strong></div>
-            </div>
-          </div>
+          <tr data-jump-batch="${batch.id}" data-jump-date="${st.start}" title="點擊捲動甘特圖至 ${batch.code} · ${st.name}">
+            <td>
+              <span class="stage-name-cell">
+                <span class="stage-dot" style="background:${st.color}"></span>
+                <span>${st.name}</span>
+              </span>
+            </td>
+            <td class="stage-date-cell">${formatStageDateRange(st)}</td>
+            <td class="stage-dur-cell">${formatStageDuration(st)}</td>
+            <td style="text-align:right;white-space:nowrap">
+              <span class="stage-status-dot ${status.cls}">${status.label}</span>
+            </td>
+          </tr>
         `;
       }).join('');
+
+      return `
+        <div class="batch-card">
+          <div class="batch-card-head">
+            <span class="group-code ${codeClass}">${batch.code}</span>
+            <span class="mono" style="font-size:11px;font-weight:700;color:var(--warn-color)">Target ${formatFullDate(batch.targetGoLive)}</span>
+          </div>
+          <div class="batch-card-title">${batch.pmoNote || batch.name}</div>
+          <table class="stage-table">
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSummaryCards() {
+      const grid = document.getElementById('summaryGrid');
+      const items = BATCHES.filter(b => state.activeBatches.has(b.id));
+      grid.innerHTML = items.map(renderBatchScheduleCardHtml).join('');
+      grid.querySelectorAll('tr[data-jump-batch]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          jumpToBatchStage(tr.dataset.jumpBatch, tr.dataset.jumpDate);
+        });
+      });
+    }
+
+    let modalMode = 'matrix';
+
+    function renderScheduleModal() {
+      const body = document.getElementById('scheduleModalBody');
+      if (modalMode === 'cards') {
+        body.innerHTML = `<div class="modal-cards-grid">${BATCHES.map(renderBatchScheduleCardHtml).join('')}</div>`;
+        body.querySelectorAll('tr[data-jump-batch]').forEach(tr => {
+          tr.addEventListener('click', () => {
+            closeScheduleModal();
+            jumpToBatchStage(tr.dataset.jumpBatch, tr.dataset.jumpDate);
+          });
+        });
+        return;
+      }
+
+      const stageOrder = [
+        { key: 'req', label: '需求分析' },
+        { key: 'dev', label: '系統開發建置' },
+        { key: 'core', label: '主責模組區間' },
+        { key: 'sit', label: 'SIT' },
+        { key: 'uatq', label: 'UAT(Q)' },
+        { key: 'uatr', label: 'UAT(R)' },
+        { key: 'subband', label: '壓測／黑白箱' },
+        { key: 'ext', label: '易用性測試' },
+        { key: 'closed', label: '封測與佈署' },
+        { key: 'golive', label: '上線 / 對外開放' }
+      ];
+
+      const batchStagesMap = new Map(BATCHES.map(b => [b.id, getBatchKeyStages(b)]));
+
+      const theadHtml = `
+        <thead>
+          <tr>
+            <th>關鍵階段</th>
+            ${BATCHES.map(b => `<th>${b.code}</th>`).join('')}
+          </tr>
+        </thead>
+      `;
+
+      const tbodyHtml = stageOrder.map(row => {
+        const cells = BATCHES.map(b => {
+          const st = (batchStagesMap.get(b.id) || []).find(s => s.key === row.key);
+          if (!st) return `<td style="color:var(--text-muted)">—</td>`;
+          const status = getStageStatus(st.start, st.end);
+          return `
+            <td>
+              <div class="matrix-cell-btn" data-jump-batch="${b.id}" data-jump-date="${st.start}" title="點擊定位甘特圖">
+                <span class="matrix-cell-dates">${st.isMilestone ? formatFullDate(st.start) : `${formatShortDate(st.start)} ~ ${formatShortDate(st.end)}`}</span>
+                <div class="matrix-cell-meta">
+                  <span class="mono">${st.isMilestone ? 'Target' : `${durationDays(st.start, st.end)}天 / ${countWorkdays(st.start, st.end)}工作日`}</span>
+                  <span class="stage-status-dot ${status.cls}">${status.label}</span>
+                </div>
+              </div>
+            </td>
+          `;
+        }).join('');
+        return `<tr><th>${row.label}</th>${cells}</tr>`;
+      }).join('');
+
+      body.innerHTML = `<table class="matrix-table">${theadHtml}<tbody>${tbodyHtml}</tbody></table>`;
+      body.querySelectorAll('.matrix-cell-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          closeScheduleModal();
+          jumpToBatchStage(btn.dataset.jumpBatch, btn.dataset.jumpDate);
+        });
+      });
+    }
+
+    function openScheduleModal() {
+      renderScheduleModal();
+      document.getElementById('scheduleModal').classList.add('open');
+    }
+
+    function closeScheduleModal() {
+      document.getElementById('scheduleModal').classList.remove('open');
+    }
+
+    function buildScheduleMarkdown() {
+      const stageOrder = [
+        { key: 'req', label: '需求分析' },
+        { key: 'dev', label: '系統開發建置' },
+        { key: 'core', label: '主責模組區間' },
+        { key: 'sit', label: 'SIT' },
+        { key: 'uatq', label: 'UAT(Q)' },
+        { key: 'uatr', label: 'UAT(R)' },
+        { key: 'subband', label: '壓測／黑白箱' },
+        { key: 'ext', label: '易用性測試' },
+        { key: 'closed', label: '封測與佈署' },
+        { key: 'golive', label: '上線／對外開放' }
+      ];
+      const batchStagesMap = new Map(BATCHES.map(b => [b.id, getBatchKeyStages(b)]));
+      const header = `| 關鍵階段 | ${BATCHES.map(b => b.code).join(' | ')} |`;
+      const sep = `| --- | ${BATCHES.map(() => '---').join(' | ')} |`;
+      const lines = stageOrder.map(row => {
+        const cols = BATCHES.map(b => {
+          const st = (batchStagesMap.get(b.id) || []).find(s => s.key === row.key);
+          if (!st) return '—';
+          if (st.isMilestone) return formatFullDate(st.start);
+          return `${formatFullDate(st.start)}~${formatFullDate(st.end)} (${durationDays(st.start, st.end)}天/${countWorkdays(st.start, st.end)}工作日)`;
+        });
+        return `| ${row.label} | ${cols.join(' | ')} |`;
+      });
+      return [header, sep, ...lines].join('\n');
+    }
+
+    async function copyScheduleMarkdown(triggerBtn) {
+      const md = buildScheduleMarkdown();
+      const origText = triggerBtn.textContent;
+      try {
+        await navigator.clipboard.writeText(md);
+        triggerBtn.textContent = '已複製 Markdown';
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = md;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        triggerBtn.textContent = '已複製 Markdown';
+      }
+      setTimeout(() => { triggerBtn.textContent = origText; }, 1800);
     }
 
     // =========================================================================
@@ -3194,6 +3711,7 @@
           state.activeBatches.add(b);
         }
         syncBatchChips();
+        renderSummaryCards();
         renderGantt();
       });
     });
@@ -3223,8 +3741,35 @@
       if (e.target.value) {
         state.today = e.target.value;
         renderFocusPanel();
+        renderSummaryCards();
         renderGantt();
+        if (document.getElementById('scheduleModal').classList.contains('open')) {
+          renderScheduleModal();
+        }
       }
+    });
+
+    document.getElementById('btnScheduleModal').addEventListener('click', openScheduleModal);
+    document.getElementById('btnOpenMatrix').addEventListener('click', () => {
+      modalMode = 'matrix';
+      document.querySelectorAll('#modalModeGroup button').forEach(b => b.classList.toggle('active', b.dataset.mode === 'matrix'));
+      openScheduleModal();
+    });
+    document.getElementById('btnModalClose').addEventListener('click', closeScheduleModal);
+    document.getElementById('scheduleModal').addEventListener('click', (e) => {
+      if (e.target.id === 'scheduleModal') closeScheduleModal();
+    });
+    document.querySelectorAll('#modalModeGroup button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        modalMode = btn.dataset.mode;
+        document.querySelectorAll('#modalModeGroup button').forEach(b => b.classList.toggle('active', b === btn));
+        renderScheduleModal();
+      });
+    });
+    document.getElementById('btnCopyScheduleMd').addEventListener('click', function () { copyScheduleMarkdown(this); });
+    document.getElementById('btnModalCopyMd').addEventListener('click', function () { copyScheduleMarkdown(this); });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') closeScheduleModal();
     });
 
     document.getElementById('chipGuide').addEventListener('click', (e) => {
