@@ -708,6 +708,14 @@
       border-left: 2px dashed var(--guide-color);
     }
 
+    .legend-swatch.holiday {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: rgba(217, 119, 6, 0.22);
+      border: 1px dashed rgba(217, 119, 6, 0.75);
+    }
+
     /* ==================== 甘特圖主容器 ==================== */
     .gantt-card {
       background: var(--bg-surface);
@@ -908,6 +916,61 @@
       bottom: 0;
       width: 1.5px;
       background: var(--border-strong);
+    }
+
+    /* 台灣連續假期垂直色帶與表頭標記 */
+    .holiday-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(217, 119, 6, 0.085);
+      border-left: 1px dashed rgba(217, 119, 6, 0.35);
+      border-right: 1px dashed rgba(217, 119, 6, 0.35);
+      pointer-events: none;
+    }
+
+    .holiday-band.is-major {
+      background: rgba(245, 158, 11, 0.14);
+      border-left: 1.5px dashed rgba(245, 158, 11, 0.6);
+      border-right: 1.5px dashed rgba(245, 158, 11, 0.6);
+    }
+
+    .holiday-header-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(217, 119, 6, 0.14);
+      border-bottom: 2px solid #D97706;
+      pointer-events: auto;
+      cursor: help;
+      z-index: 20;
+    }
+
+    .holiday-header-band.is-major {
+      background: rgba(245, 158, 11, 0.22);
+      border-bottom-color: #F59E0B;
+    }
+
+    .holiday-header-label {
+      position: absolute;
+      bottom: 2px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 700;
+      color: #B45309;
+      background: rgba(254, 243, 199, 0.92);
+      padding: 0 4px;
+      border-radius: 3px;
+      white-space: nowrap;
+      pointer-events: none;
+      line-height: 1.35;
+    }
+
+    [data-theme="dark"] .holiday-header-label {
+      color: #FDE68A;
+      background: rgba(120, 53, 15, 0.9);
+      border: 1px solid rgba(245, 158, 11, 0.45);
     }
 
     /* 今日參考線 */
@@ -1976,7 +2039,7 @@
             <div class="brand-meta">
               <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055 + SHS 甘特圖</span>
               <span>|</span>
-              <span>時間跨度：<strong class="mono">2026/05/01 ~ 2027/09/30</strong></span>
+              <span>時間跨度：<strong class="mono">2026/05/01 ~ 2027/12/31</strong></span>
             </div>
           </div>
         </div>
@@ -2028,6 +2091,11 @@
             <input type="checkbox" id="chkPhaseRows" checked style="display:none" />
             <span>含 SIT/UAT 列</span>
           </label>
+          <label class="chip active" id="chipHolidays" title="標記台灣行政院人事行政總處公布之 3 天以上連續假期，並於工作日計算中扣除連假與國定假日">
+            <input type="checkbox" id="chkHolidays" checked style="display:none" />
+            <span class="chip-dot" style="background:#D97706"></span>
+            <span>台灣連假</span>
+          </label>
 
           <div class="date-picker-wrap" title="系統當天日期（紅線），用於計算戰情總覽進度">
             <span>今日</span>
@@ -2078,6 +2146,7 @@
           <span class="legend-item"><span class="legend-swatch diamond"></span>上線里程碑</span>
           <span class="legend-item"><span class="legend-swatch today"></span>今日線（當天）</span>
           <span class="legend-item"><span class="legend-swatch guide"></span>可拖曳對齊線</span>
+          <span class="legend-item"><span class="legend-swatch holiday"></span>台灣連續假期</span>
         </div>
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
           <span id="guideStatusPill" class="guide-status-pill"></span>
@@ -2164,7 +2233,7 @@
     // 1. 完整專案資料模型（精準對齊 Confluence I046 v10 與專案管理部甘特圖）
     // =========================================================================
     const TIMELINE_START = '2026-05-01';
-    const TIMELINE_END   = '2027-10-15';
+    const TIMELINE_END   = '2027-12-31';
 
     const BATCHES = [
       {
@@ -2476,6 +2545,30 @@
     ];
 
     // =========================================================================
+    // 1.5 台灣國定連續假期清單（2026~2027 行政院人事行政總處行事曆）
+    // =========================================================================
+    const TW_HOLIDAYS = [
+      { name: '勞動節連假', short: '勞動', start: '2026-05-01', end: '2026-05-03' },
+      { name: '端午節連假', short: '端午', start: '2026-06-19', end: '2026-06-21' },
+      { name: '中秋＋教師節連假', short: '中秋', start: '2026-09-25', end: '2026-09-28' },
+      { name: '國慶日連假', short: '國慶', start: '2026-10-09', end: '2026-10-11' },
+      { name: '光復節連假', short: '光復', start: '2026-10-24', end: '2026-10-26' },
+      { name: '行憲紀念日連假', short: '行憲', start: '2026-12-25', end: '2026-12-27' },
+      { name: '元旦連假', short: '元旦', start: '2027-01-01', end: '2027-01-03' },
+      { name: '農曆春節連假', short: '春節7天', start: '2027-02-04', end: '2027-02-10', isMajor: true },
+      { name: '228 和平紀念日連假', short: '228', start: '2027-02-27', end: '2027-03-01' },
+      { name: '兒童節及清明節連假', short: '清明4天', start: '2027-04-03', end: '2027-04-06', isMajor: true },
+      { name: '勞動節連假', short: '勞動', start: '2027-04-30', end: '2027-05-02' },
+      { name: '國慶日連假', short: '國慶', start: '2027-10-09', end: '2027-10-11' },
+      { name: '臺灣光復節連假', short: '光復', start: '2027-10-23', end: '2027-10-25' },
+      { name: '行憲紀念日連假', short: '行憲', start: '2027-12-24', end: '2027-12-26' },
+      { name: '元旦跨年連假（117年元旦補假）', short: '跨年', start: '2027-12-31', end: '2028-01-02' }
+    ];
+
+    // 單日國定假日（非連假，僅供工作日扣除使用）
+    const TW_SINGLE_HOLIDAYS = ['2027-06-09', '2027-09-15'];
+
+    // =========================================================================
     // 2. 日期運算工具（全採 UTC 避免時區偏移）
     // =========================================================================
     const DAY_MS = 86400000;
@@ -2531,13 +2624,31 @@
       return names[new Date(parseUTC(dateStr)).getUTCDay()];
     }
 
+    const TW_HOLIDAY_DATE_SET = (() => {
+      const set = new Set(TW_SINGLE_HOLIDAYS);
+      TW_HOLIDAYS.forEach(h => {
+        let cur = Date.UTC(...h.start.split('-').map((n, i) => i === 1 ? Number(n) - 1 : Number(n)));
+        const end = Date.UTC(...h.end.split('-').map((n, i) => i === 1 ? Number(n) - 1 : Number(n)));
+        while (cur <= end) {
+          const dt = new Date(cur);
+          set.add(`${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`);
+          cur += 86400000;
+        }
+      });
+      return set;
+    })();
+
     function countWorkdays(startStr, endStr) {
       let cur = parseUTC(startStr);
       const end = parseUTC(endStr);
       let count = 0;
       while (cur <= end) {
-        const dow = new Date(cur).getUTCDay();
-        if (dow !== 0 && dow !== 6) count++;
+        const dt = new Date(cur);
+        const dow = dt.getUTCDay();
+        if (dow !== 0 && dow !== 6) {
+          const iso = `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+          if (!TW_HOLIDAY_DATE_SET.has(iso)) count++;
+        }
         cur += DAY_MS;
       }
       return count;
@@ -2590,6 +2701,7 @@
       showGhost: true,
       sortCoreFirst: true,
       showPhaseRows: true,
+      showHolidays: true,
       showGuide: true,
       activeBatches: new Set(['3-1', '3-2', '3-3', 'shs', '3-4', 'app-1', 'app-2', 'global']),
       collapsedBatches: new Set(),
@@ -2742,6 +2854,32 @@
         for (let d = 7; d < totalDays; d += 7) {
           gridHtml += `<div class="grid-line-week" style="left:${d * pxPerDay}px"></div>`;
         }
+      }
+
+      let holidayHeaderHtml = '';
+      if (state.showHolidays) {
+        TW_HOLIDAYS.forEach(h => {
+          if (parseUTC(h.end) < parseUTC(TIMELINE_START) || parseUTC(h.start) > parseUTC(TIMELINE_END)) return;
+          const clampedStart = parseUTC(h.start) < parseUTC(TIMELINE_START) ? TIMELINE_START : h.start;
+          const clampedEnd = parseUTC(h.end) > parseUTC(TIMELINE_END) ? TIMELINE_END : h.end;
+          const hx = dateToX(clampedStart);
+          const hw = Math.max(4, durationDays(clampedStart, clampedEnd) * pxPerDay);
+          const days = durationDays(h.start, h.end);
+          const majorCls = h.isMajor ? 'is-major' : '';
+          gridHtml += `<div class="holiday-band ${majorCls}" style="left:${hx}px;width:${hw}px"></div>`;
+          const showLabel = h.isMajor || state.zoom !== 'compact';
+          holidayHeaderHtml += `
+            <div class="holiday-header-band ${majorCls}"
+                 style="left:${hx}px;width:${hw}px"
+                 data-tip-type="holiday"
+                 data-tip-title="台灣連假 · ${h.name}"
+                 data-tip-start="${h.start}"
+                 data-tip-end="${h.end}"
+                 data-tip-note="行政院人事行政總處公布之 ${days} 天連續假期">
+              ${showLabel ? `<span class="holiday-header-label">${h.short}</span>` : ''}
+            </div>
+          `;
+        });
       }
 
       // ---- 3. 批次與模組列 ----
@@ -3009,7 +3147,7 @@
           </div>
           <div class="timeline-header" id="timelineHeader" style="width:${trackWidth}px">
             <div class="year-row">${yearsHtml}</div>
-            <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}</div>
+            <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}${holidayHeaderHtml}</div>
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-header-marker" style="left:${todayX}px">
                 <span class="today-badge">今日 ${formatShortDate(state.today)}</span>
@@ -3782,6 +3920,13 @@
       e.preventDefault();
       state.showPhaseRows = !state.showPhaseRows;
       document.getElementById('chipPhaseRows').classList.toggle('active', state.showPhaseRows);
+      renderGantt();
+    });
+
+    document.getElementById('chipHolidays').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.showHolidays = !state.showHolidays;
+      document.getElementById('chipHolidays').classList.toggle('active', state.showHolidays);
       renderGantt();
     });
 
