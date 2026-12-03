@@ -1125,6 +1125,10 @@
       background: #0F766E;
     }
 
+    .group-code.batch-shs {
+      background: #4F46E5;
+    }
+
     .group-code.batch-global {
       background: #1E293B;
     }
@@ -1968,11 +1972,11 @@
         <div class="brand">
           <div class="brand-badge">CP 2.0</div>
           <div class="brand-title">
-            <h1>CP 2.0 第三階段 ＆ CP APP 2.0 模組開發甘特圖</h1>
+            <h1>CP 2.0 第三階段 ＆ CP APP 2.0 ＆ 外溢系統(SHS) 甘特圖</h1>
             <div class="brand-meta">
-              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055</span>
+              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055 + SHS 甘特圖</span>
               <span>|</span>
-              <span>時間跨度：<strong class="mono">2026/07/01 ~ 2027/09/30</strong></span>
+              <span>時間跨度：<strong class="mono">2026/05/01 ~ 2027/09/30</strong></span>
             </div>
           </div>
         </div>
@@ -2004,6 +2008,7 @@
           <span class="chip active" data-batch="3-1"><span class="chip-dot" style="background:#334155"></span>3-1 保障總覽</span>
           <span class="chip active" data-batch="3-2"><span class="chip-dot" style="background:#1D4ED8"></span>3-2 ILP契變/RECON</span>
           <span class="chip active" data-batch="3-3"><span class="chip-dot" style="background:#475569"></span>3-3 SSO/外溢/會員</span>
+          <span class="chip active" data-batch="shs"><span class="chip-dot" style="background:#4F46E5"></span>SHS 新外溢系統</span>
           <span class="chip active" data-batch="3-4"><span class="chip-dot" style="background:#64748B"></span>3-4 雙因子等13項</span>
           <span class="chip active" data-batch="app-1"><span class="chip-dot" style="background:#0F766E"></span>APP-I 第一階段</span>
           <span class="chip active" data-batch="app-2"><span class="chip-dot" style="background:#0E7490"></span>APP-II 第二階段</span>
@@ -2158,7 +2163,7 @@
     // =========================================================================
     // 1. 完整專案資料模型（精準對齊 Confluence I046 v10 與專案管理部甘特圖）
     // =========================================================================
-    const TIMELINE_START = '2026-07-01';
+    const TIMELINE_START = '2026-05-01';
     const TIMELINE_END   = '2027-10-15';
 
     const BATCHES = [
@@ -2278,6 +2283,49 @@
         ]
       },
       {
+        id: 'shs',
+        code: 'SHS',
+        name: '外溢回饋金專屬給付系統（對照 CP 2.0 3-3）',
+        pmoNote: '外溢回饋金專屬給付系統 (SHS) · 對照 CP2 3-3（9/3 程式上版，9/6 佈署上線）',
+        targetGoLive: '2027-09-06',
+        devWindow: { start: '2026-08-17', end: '2027-01-29' },
+        pmoPhases: [
+          { label: '需求分析及規格書確認', start: '2026-05-17', end: '2026-08-16', type: 'req' },
+          { label: 'SHS 系統開發建置（13個模組細節見下方）', start: '2026-08-17', end: '2027-01-29', type: 'dev' },
+          { label: 'SIT', start: '2027-02-01', end: '2027-02-26', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-03-02', end: '2027-06-30', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-07-01', end: '2027-08-31', type: 'uatr' }
+        ],
+        subBands: [
+          { label: '弱點掃描 (約 4月中~7月底)', start: '2027-04-15', end: '2027-07-31' }
+        ],
+        milestones: [
+          { label: '9/6 Target 上線 (9/3 上版)', date: '2027-09-06', goLive: true }
+        ],
+        tasks: [
+          { id: 'shs-req', name: '需求分析及規格書確認', category: 'phase', phaseType: 'req', start: '2026-05-17', end: '2026-08-16', note: '前置動支簽陳 5/1、請採購作業 6/1~9/30' },
+          { id: 'shs-masa', name: 'MASA', sub: 'SHS 外溢系統', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2026-08-17', end: '2026-12-31', note: 'SHS 核心 MASA 開發，與 CP 2.0 3-1/3-2/3-3 MASA-CP 跨批次並行' },
+          { id: 'shs-cp', name: 'CP / CP APP / AP / NS agent Pro', sub: 'SHS 整合', category: 'dev', role: 'core', coreTag: 'CP / APP', start: '2026-12-01', end: '2027-01-29', note: '跨 CP / CP APP / AP / NS agent Pro 整合開發，與 CP 2.0 3-3 前端/MASA 同步重疊' },
+          { id: 'shs-eaas', name: 'eAAS', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-08-19' },
+          { id: 'shs-etl', name: 'ETL', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-08-21' },
+          { id: 'shs-pm', name: 'PM', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-08-28' },
+          { id: 'shs-cd', name: 'CD', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-08-28' },
+          { id: 'shs-icm', name: 'ICM', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-08-28' },
+          { id: 'shs-iw', name: 'I&W', category: 'dev', role: 'ext', start: '2026-08-17', end: '2026-09-18' },
+          { id: 'shs-fi', name: 'FI', category: 'dev', role: 'ext', start: '2026-09-29', end: '2026-10-08' },
+          { id: 'shs-cm', name: 'CM', category: 'dev', role: 'ext', start: '2026-10-01', end: '2026-10-14' },
+          { id: 'shs-tps', name: 'TPS', category: 'dev', role: 'ext', start: '2026-11-02', end: '2026-11-20' },
+          { id: 'shs-bh', name: 'BillHunter', category: 'dev', role: 'ext', start: '2026-11-19', end: '2026-11-20' },
+          { id: 'shs-edw', name: 'EDW', category: 'dev', role: 'ext', start: '2026-11-02', end: '2026-12-11' },
+          { id: 'shs-env', name: '環境建置（動支/採購/D·Q·R·P）', sub: '含防火牆開通', category: 'dev', role: 'ext', start: '2026-05-01', end: '2027-06-15', note: '動支簽陳 5/1｜請採購 6/1~9/30｜D/Q 環境 9/15~1/29｜R 環境 2/1~3/31｜P 環境 4/15~6/15' },
+          { id: 'shs-usability', name: '易用性測試 (SHS)', category: 'phase', phaseType: 'ext', start: '2026-06-01', end: '2026-07-31' },
+          { id: 'shs-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-02-01', end: '2027-02-26', note: '較 CP 2.0 3-3 SIT（3/4~3/31）早 1 個月進行' },
+          { id: 'shs-uatq', name: 'UAT(Q)', sub: '含弱點掃描', category: 'phase', phaseType: 'uatq', start: '2027-03-02', end: '2027-06-30', note: '與 CP 2.0 3-3 UAT(Q)（4/1~6/28）高度重疊' },
+          { id: 'shs-uatr', name: 'UAT(R)', category: 'phase', phaseType: 'uatr', start: '2027-07-01', end: '2027-08-31' },
+          { id: 'shs-p', name: 'Target 上線 (9/3 程式上版)', category: 'milestone', date: '2027-09-06', goLive: true, note: '9/3 程式上版、9/6 佈署上線（實際上線日期依程式大上版規劃）' }
+        ]
+      },
+      {
         id: '3-4',
         code: '3-4',
         name: '雙因子驗證／募集中基金／SUFIA／便捷服務網址等 13 項',
@@ -2394,9 +2442,9 @@
       {
         key: 'MASA-CP',
         title: 'MASA-CP 後端核心',
-        taskIds: ['31-masa-cp', '32-masa-cp', 'app1-masa', '33-masa-cp'],
-        slotLabels: { 'app1-masa': 'APP' },
-        alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝；APP-I MASA（11/16~12/9）與 3-2 完全重疊 24 天！'
+        taskIds: ['31-masa-cp', 'shs-masa', '32-masa-cp', 'app1-masa', '33-masa-cp'],
+        slotLabels: { 'shs-masa': 'SHS', 'app1-masa': 'APP' },
+        alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝；SHS MASA（8/17~12/31）與 APP-I MASA（11/16~12/9）皆與 3-2 重疊！'
       },
       {
         key: '前端-CP',
@@ -2408,9 +2456,9 @@
       {
         key: 'CP APP',
         title: 'CP APP 開發線',
-        taskIds: ['app1-cp-app', 'app2-dev'],
-        slotLabels: { 'app1-cp-app': 'APP 2.0', 'app2-dev': '第二階段' },
-        alert: '⚠ APP-I 開發（9/14~12/16）與 CP 2.0 3-1/3-2 並行；APP-II 開發（1/20~4/16）與 APP-I UAT(Q) 幾乎全程重疊！'
+        taskIds: ['app1-cp-app', 'shs-cp', 'app2-dev'],
+        slotLabels: { 'app1-cp-app': 'APP 2.0', 'shs-cp': 'SHS', 'app2-dev': '第二階段' },
+        alert: '⚠ APP-I 開發（9/14~12/16）與 CP 2.0 3-1/3-2 並行；SHS CP/APP 整合（12/1~1/29）銜接 APP-II 開發（1/20~4/16）！'
       },
       {
         key: '支付中樞',
@@ -2543,7 +2591,7 @@
       sortCoreFirst: true,
       showPhaseRows: true,
       showGuide: true,
-      activeBatches: new Set(['3-1', '3-2', '3-3', '3-4', 'app-1', 'app-2', 'global']),
+      activeBatches: new Set(['3-1', '3-2', '3-3', 'shs', '3-4', 'app-1', 'app-2', 'global']),
       collapsedBatches: new Set(),
       search: '',
       today: detectedToday,
@@ -2795,7 +2843,7 @@
 
         const codeClass = batch.id === '3-4'
           ? 'batch-34'
-          : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'global' ? 'batch-global' : ''));
+          : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'shs' ? 'batch-shs' : (batch.id === 'global' ? 'batch-global' : '')));
 
         rowsHtml += `
           <div class="gantt-group-header ${isCollapsed ? 'collapsed' : ''}" data-group="${batch.id}">
@@ -3115,7 +3163,7 @@
       const stages = getBatchKeyStages(batch);
       const codeClass = batch.id === '3-4'
         ? 'batch-34'
-        : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'global' ? 'batch-global' : ''));
+        : (batch.id.startsWith('app-') ? 'batch-app' : (batch.id === 'shs' ? 'batch-shs' : (batch.id === 'global' ? 'batch-global' : '')));
       const rows = stages.map(st => {
         const status = getStageStatus(st.start, st.end);
         return `
