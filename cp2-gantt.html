@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CP 2.0 ＆ CP APP 2.0 — 模組細部互動甘特圖</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     :root {
       --bg-canvas: #F8FAFC;
@@ -2037,7 +2038,7 @@
           <div class="brand-title">
             <h1>CP 2.0 第三階段 ＆ CP APP 2.0 ＆ 外溢系統(SHS) 甘特圖</h1>
             <div class="brand-meta">
-              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055 + SHS 甘特圖</span>
+              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055 / S004-2120 + SHS 甘特圖</span>
               <span>|</span>
               <span>時間跨度：<strong class="mono">2026/05/01 ~ 2027/12/31</strong></span>
             </div>
@@ -2333,16 +2334,18 @@
         ],
         tasks: [
           { id: '33-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-09-14', end: '2026-10-30' },
-          { id: '33-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-12-17', end: '2027-02-17', note: '緊接 3-2 MASA-CP（12/16 結束）零緩衝開工，共 63 天（含農曆春節期間）' },
+          { id: '33-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-12-17', end: '2027-02-17', note: '緊接 3-2 MASA-CP（12/16 結束）零緩衝開工，共 63 天（含農曆春節期間）；含 Multiple BP 收尾（2027/2/16~2/17，7人天，S004-2120）' },
           { id: '33-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-12-16', end: '2027-03-03', note: '比 3-2 前端-CP 提前 3 天啟動，一路開發至 3/3 SIT 前夕（78 天）' },
           { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
           { id: '33-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-10-28', end: '2027-01-13' },
-          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-11-02', end: '2027-01-25', note: '與 3-2 CESIDP 重疊 26 天（11/2~11/27），全長 85 天' },
+          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-11-02', end: '2027-01-25', note: '與 3-2 CESIDP 重疊 26 天（11/2~11/27），全長 85 天；其中 Multiple BP 子項依 S004-2120 延至 2027/2/15' },
+          { id: '33-cesidp-mbp', name: 'CESIDP', sub: 'Multiple BP · 30人天', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-12-24', end: '2027-02-15', origStart: '2026-11-30', origEnd: '2027-01-12', changed: true, note: 'S004-2120 調整：原訂 11/30~1/12，延後至 2026/12/24~2027/2/15（+34天），橫跨農曆春節 7 天連假' },
           { id: '33-club', name: '聚樂部', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-14' },
           { id: '33-icompass', name: '團險iCompass', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-11-30' },
           { id: '33-ec', name: '網投', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-07' },
-          { id: '33-edw', name: 'EDW', category: 'dev', role: 'ext', start: '2026-12-03', end: '2027-01-15' },
-          { id: '33-bp', name: 'BP', category: 'dev', role: 'ext', start: '2027-01-01', end: '2027-01-15' },
+          { id: '33-edw', name: 'EDW', category: 'dev', role: 'ext', start: '2026-12-03', end: '2027-01-15', note: '3-3 整體 EDW 開發；其中 Multiple BP 子項依 S004-2120 延至 2027/2/15' },
+          { id: '33-edw-mbp', name: 'EDW', sub: 'Multiple BP · 20人天', category: 'dev', role: 'ext', start: '2027-01-11', end: '2027-02-15', origStart: '2026-12-18', origEnd: '2027-01-15', changed: true, note: 'S004-2120 調整：原訂 12/18~1/15，延後至 2027/1/11~2/15（+31天）；2027/1/8 提供規格、1/22 提供測資' },
+          { id: '33-bp', name: 'BP', sub: 'Multiple BP · 16人天', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-19', origStart: '2027-01-01', origEnd: '2027-01-15', changed: true, note: 'S004-2120 調整：因「投保通 2.0」排程調整至 2027/1/18~2/19（+35天）；12 月中旬前先行於開發環境建立 Multiple BP 關係代碼與測資' },
           { id: '33-crm', name: 'CRM', category: 'dev', role: 'ext', start: '2027-01-06', end: '2027-01-14' },
           { id: '33-code', name: '數位埋CODE', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-26' },
           { id: '33-sit', name: 'SIT', sub: '4週', category: 'phase', phaseType: 'sit', start: '2027-03-04', end: '2027-03-31' },
@@ -2539,8 +2542,9 @@
       {
         key: 'CESIDP',
         title: 'CESIDP 身分驗證',
-        taskIds: ['32-cesidp', '33-cesidp'],
-        alert: '⚠ 3-2 展延 +42 天至 11/27，與 3-3（11/2 起）嚴重重疊 26 天（11/2~11/27）！'
+        taskIds: ['32-cesidp', '33-cesidp', '33-cesidp-mbp'],
+        slotLabels: { '33-cesidp-mbp': '多BP' },
+        alert: '⚠ 3-2（延至 11/27）與 3-3（11/2 起）重疊 26 天；Multiple BP 延至 2027/2/15（+34天），橫跨農曆春節 7 天連假！'
       }
     ];
 
