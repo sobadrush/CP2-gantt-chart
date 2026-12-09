@@ -2038,7 +2038,7 @@
           <div class="brand-title">
             <h1>CP 2.0 第三階段 ＆ CP APP 2.0 ＆ 外溢系統(SHS) 甘特圖</h1>
             <div class="brand-meta">
-              <span>資料來源：專案管理部總覽圖 + Confluence I046（v10）+ Jira S004-2085 / I055 / S004-2120 + SHS 甘特圖</span>
+              <span>資料來源：專案管理部總覽圖 + Confluence I046（v13 · 2026-12-08）+ Jira S004-2085 / I055 / S004-2120 + SHS 甘特圖</span>
               <span>|</span>
               <span>時間跨度：<strong class="mono">2026/05/01 ~ 2027/12/31</strong></span>
             </div>
@@ -2315,13 +2315,13 @@
       {
         id: '3-3',
         code: '3-3',
-        name: 'SSO + 外溢專區 + 尊榮臻鑽會員 + 維運 + 對齊CP1.0',
+        name: '外溢專區 + 通知中心 + 尊榮臻鑽會員 + SSO補強/維運 + 對齊CP1.0',
         pmoNote: '外溢專區／會員專區(尊榮臻鑽會員)／通知中心／SSO補強／後台維運',
         targetGoLive: '2027-07-30',
         devWindow: { start: '2026-10-28', end: '2027-03-03' },
         pmoPhases: [
           { label: '需求分析', start: '2026-09-14', end: '2026-10-30', type: 'req' },
-          { label: '系統開發建置（總覽 · 12個模組細節見下方）', start: '2026-10-31', end: '2027-03-03', type: 'dev' },
+          { label: '系統開發建置（總覽 · 15個模組細節見下方）', start: '2026-10-28', end: '2027-03-03', type: 'dev' },
           { label: 'SIT (4週)', start: '2027-03-04', end: '2027-03-31', type: 'sit' },
           { label: 'UAT(Q)', start: '2027-04-01', end: '2027-06-28', type: 'uatq' },
           { label: 'UAT(R)', start: '2027-06-29', end: '2027-07-27', type: 'uatr' }
@@ -2338,15 +2338,16 @@
           { id: '33-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-12-16', end: '2027-03-03', note: '比 3-2 前端-CP 提前 3 天啟動，一路開發至 3/3 SIT 前夕（78 天）' },
           { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
           { id: '33-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-10-28', end: '2027-01-13' },
-          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-11-02', end: '2027-01-25', note: '與 3-2 CESIDP 重疊 26 天（11/2~11/27），全長 85 天；其中 Multiple BP 子項依 S004-2120 延至 2027/2/15' },
+          { id: '33-cesidp', name: 'CESIDP', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-11-26', end: '2027-03-02', origStart: '2026-11-02', origEnd: '2027-01-25', changed: true, risk: '逼近SIT', note: 'Confluence v13 展延：原訂 11/2~2027/1/25，延至 11/26~2027/3/2（+36天），距離 3/4 SIT 僅剩 2 天！（含 Multiple BP 12/24~2/15）' },
           { id: '33-cesidp-mbp', name: 'CESIDP', sub: 'Multiple BP · 30人天', category: 'dev', role: 'core', coreTag: 'CESIDP', start: '2026-12-24', end: '2027-02-15', origStart: '2026-11-30', origEnd: '2027-01-12', changed: true, note: 'S004-2120 調整：原訂 11/30~1/12，延後至 2026/12/24~2027/2/15（+34天），橫跨農曆春節 7 天連假' },
-          { id: '33-club', name: '聚樂部', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-14' },
-          { id: '33-icompass', name: '團險iCompass', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-11-30' },
-          { id: '33-ec', name: '網投', category: 'dev', role: 'ext', start: '2026-11-17', end: '2026-12-07' },
-          { id: '33-edw', name: 'EDW', category: 'dev', role: 'ext', start: '2026-12-03', end: '2027-01-15', note: '3-3 整體 EDW 開發；其中 Multiple BP 子項依 S004-2120 延至 2027/2/15' },
-          { id: '33-edw-mbp', name: 'EDW', sub: 'Multiple BP · 20人天', category: 'dev', role: 'ext', start: '2027-01-11', end: '2027-02-15', origStart: '2026-12-18', origEnd: '2027-01-15', changed: true, note: 'S004-2120 調整：原訂 12/18~1/15，延後至 2027/1/11~2/15（+31天）；2027/1/8 提供規格、1/22 提供測資' },
-          { id: '33-bp', name: 'BP', sub: 'Multiple BP · 16人天', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-19', origStart: '2027-01-01', origEnd: '2027-01-15', changed: true, note: 'S004-2120 調整：因「投保通 2.0」排程調整至 2027/1/18~2/19（+35天）；12 月中旬前先行於開發環境建立 Multiple BP 關係代碼與測資' },
+          { id: '33-club', name: '聚樂部', category: 'dev', role: 'ext', start: '2026-11-26', end: '2026-12-23', origStart: '2026-11-17', origEnd: '2026-12-14', changed: true, note: 'Confluence v13 調整：原訂 11/17~12/14，延至 11/26~12/23（+9天）' },
+          { id: '33-icompass', name: '團險iCompass', category: 'dev', role: 'ext', start: '2026-11-26', end: '2026-12-09', origStart: '2026-11-17', origEnd: '2026-11-30', changed: true, note: 'Confluence v13 調整：原訂 11/17~11/30，延至 11/26~12/9（+9天）' },
+          { id: '33-ec', name: '網投', category: 'dev', role: 'ext', start: '2026-11-26', end: '2026-12-16', origStart: '2026-11-17', origEnd: '2026-12-07', changed: true, note: 'Confluence v13 調整：原訂 11/17~12/7，延至 11/26~12/16（+9天）' },
+          { id: '33-edw', name: 'EDW', sub: '含 Multiple BP', category: 'dev', role: 'ext', start: '2027-01-11', end: '2027-02-15', origStart: '2026-12-03', origEnd: '2027-01-15', changed: true, note: 'Confluence v13 & S004-2120 調整：原訂 12/3~2027/1/15，延至 2027/1/11~2/15（+31天）；2027/1/8 提供規格、1/22 提供測資' },
+          { id: '33-pqm', name: 'PQM', sub: '契變IP 位置', category: 'dev', role: 'ext', start: '2026-12-22', end: '2026-12-24', note: 'Confluence v13 新增：契變 IP 位置調整（3 天）' },
+          { id: '33-bp', name: 'BP', sub: 'Multiple BP · 16人天', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-19', origStart: '2027-01-01', origEnd: '2027-01-15', changed: true, note: 'S004-2120 / Confluence v13 調整：原訂 1/1~1/15，延至 2027/1/18~2/19（+35天）；12 月中旬前先建立 Multiple BP 關係代碼與測資' },
           { id: '33-crm', name: 'CRM', category: 'dev', role: 'ext', start: '2027-01-06', end: '2027-01-14' },
+          { id: '33-tps', name: 'TPS', sub: '保費繳納明細列印', category: 'dev', role: 'ext', start: '2027-02-01', end: '2027-02-12', note: 'Confluence v13 新增：保單資料【保費繳納紀錄】保費繳納明細「列印」' },
           { id: '33-code', name: '數位埋CODE', category: 'dev', role: 'ext', start: '2027-01-18', end: '2027-02-26' },
           { id: '33-sit', name: 'SIT', sub: '4週', category: 'phase', phaseType: 'sit', start: '2027-03-04', end: '2027-03-31' },
           { id: '33-uatq', name: 'UAT(Q)', sub: '含 5/1~6/28 壓測/黑白箱', category: 'phase', phaseType: 'uatq', start: '2027-04-01', end: '2027-06-28' },
@@ -2401,15 +2402,15 @@
         id: '3-4',
         code: '3-4',
         name: '雙因子驗證／募集中基金／SUFIA／便捷服務網址等 13 項',
-        pmoNote: '來源：專案管理部總覽圖（Confluence 尚未展開模組細項）',
+        pmoNote: '雙因子驗證／募集中基金／SUFIA／可分配收益／便捷服務網址等 13 項（Confluence v13）',
         targetGoLive: '2027-09-01',
-        devWindow: { start: '2027-03-13', end: '2027-05-31' },
+        devWindow: { start: '2027-03-25', end: '2027-05-31' },
         pmoPhases: [
           { label: '需求分析', start: '2027-02-22', end: '2027-03-12', type: 'req' },
-          { label: '系統開發建置（待補細項）', start: '2027-03-13', end: '2027-05-31', type: 'dev' },
-          { label: 'SIT', start: '2027-06-01', end: '2027-06-18', type: 'sit' },
-          { label: 'UAT(Q)', start: '2027-06-19', end: '2027-07-30', type: 'uatq' },
-          { label: 'UAT(R)', start: '2027-07-31', end: '2027-08-31', type: 'uatr' }
+          { label: '系統開發建置（總覽 · 5個模組細節見下方）', start: '2027-03-25', end: '2027-05-31', type: 'dev' },
+          { label: 'SIT (3週)', start: '2027-06-01', end: '2027-06-18', type: 'sit' },
+          { label: 'UAT(Q)', start: '2027-06-21', end: '2027-07-30', type: 'uatq' },
+          { label: 'UAT(R)', start: '2027-08-02', end: '2027-08-31', type: 'uatr' }
         ],
         subBands: [
           { label: '黑白箱 (8/2~8/13)', start: '2027-08-02', end: '2027-08-13' }
@@ -2419,10 +2420,15 @@
         ],
         tasks: [
           { id: '34-req', name: '需求分析及規格', category: 'phase', phaseType: 'req', start: '2027-02-22', end: '2027-03-12' },
-          { id: '34-dev', name: '系統開發建置（總覽）', sub: '待 Confluence 補各模組細項', category: 'dev', role: 'core', coreTag: '主責關注', start: '2027-03-13', end: '2027-05-31', note: '紅框新增批次：雙因子驗證/募集中基金/SUFIA/可分配收益/便捷服務網址等 13 項（高機率涉及 MASA/CP，先標示提醒）' },
-          { id: '34-sit', name: 'SIT', category: 'phase', phaseType: 'sit', start: '2027-06-01', end: '2027-06-18' },
-          { id: '34-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-06-19', end: '2027-07-30' },
-          { id: '34-uatr', name: 'UAT(R)', sub: '含 8/2~8/13 黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-07-31', end: '2027-08-31' }
+          { id: '34-masa', name: 'MASA-CP', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2027-04-01', end: '2027-04-28', note: 'Confluence v13 補齊：3-4 MASA 開發（28 天）' },
+          { id: '34-cp', name: '前端-CP', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2027-04-01', end: '2027-05-31', note: 'Confluence v13 補齊：3-4 CP 前端開發（61 天）' },
+          { id: '34-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2027-04-01', end: '2027-05-31', note: 'Confluence v13 補齊：3-4 支付中樞開發（61 天）' },
+          { id: '34-cp-app', name: 'CP APP', category: 'dev', role: 'core', coreTag: 'CP APP', start: '2027-05-17', end: '2027-05-21', note: 'Confluence v13 補齊：3-4 CP APP 配合調整（5 天）' },
+          { id: '34-pqm', name: 'PQM', sub: 'SUFIA', category: 'dev', role: 'ext', start: '2027-03-25', end: '2027-03-31', note: 'Confluence v13 補齊：SUFIA 項目（7 天）' },
+          { id: '34-sit', name: 'SIT', sub: '3週', category: 'phase', phaseType: 'sit', start: '2027-06-01', end: '2027-06-18' },
+          { id: '34-uatq', name: 'UAT(Q)', category: 'phase', phaseType: 'uatq', start: '2027-06-21', end: '2027-07-30' },
+          { id: '34-uatr', name: 'UAT(R)', sub: '含 8/2~8/13 黑白箱', category: 'phase', phaseType: 'uatr', start: '2027-08-02', end: '2027-08-31' },
+          { id: '34-p', name: '上線(P)', category: 'milestone', date: '2027-09-01', goLive: true, note: 'Target 9/1 上線' }
         ]
       },
       {
@@ -2514,29 +2520,29 @@
       {
         key: 'MASA-CP',
         title: 'MASA-CP 後端核心',
-        taskIds: ['31-masa-cp', 'shs-masa', '32-masa-cp', 'app1-masa', '33-masa-cp'],
+        taskIds: ['31-masa-cp', 'shs-masa', '32-masa-cp', 'app1-masa', '33-masa-cp', '34-masa'],
         slotLabels: { 'shs-masa': 'SHS', 'app1-masa': 'APP' },
         alert: '⚠ 3-2（12/16 結）與 3-3（12/17 起）零緩衝；SHS MASA（8/17~12/31）與 APP-I MASA（11/16~12/9）皆與 3-2 重疊！'
       },
       {
         key: '前端-CP',
         title: '前端-CP 開發線',
-        taskIds: ['31-fe-cp', '32-fe-cp', 'app1-web', '33-fe-cp'],
+        taskIds: ['31-fe-cp', '32-fe-cp', 'app1-web', '33-fe-cp', '34-cp'],
         slotLabels: { 'app1-web': 'APP Web' },
         alert: '⚠ 3-2 與 3-3 重疊 3 天；APP-I Web（9/29~12/9）與 3-1/3-2 前端-CP 全程並行！'
       },
       {
         key: 'CP APP',
         title: 'CP APP 開發線',
-        taskIds: ['app1-cp-app', 'shs-cp', 'app2-dev'],
+        taskIds: ['app1-cp-app', 'shs-cp', 'app2-dev', '34-cp-app'],
         slotLabels: { 'app1-cp-app': 'APP 2.0', 'shs-cp': 'SHS', 'app2-dev': '第二階段' },
-        alert: '⚠ APP-I 開發（9/14~12/16）與 CP 2.0 3-1/3-2 並行；SHS CP/APP 整合（12/1~1/29）銜接 APP-II 開發（1/20~4/16）！'
+        alert: '⚠ APP-I 開發（9/14~12/16）與 CP 2.0 3-1/3-2 並行；SHS CP/APP（12/1~1/29）銜接 APP-II（1/20~4/16）與 3-4（5/17~5/21）！'
       },
       {
         key: '支付中樞',
         title: '支付中樞（MASA/SSO・前端）',
-        taskIds: ['32-masa-pay', '32-fe-pay', '33-masa-pay'],
-        slotLabels: { '32-masa-pay': '後端', '32-fe-pay': '前端', '33-masa-pay': '後端' },
+        taskIds: ['32-masa-pay', '32-fe-pay', '33-masa-pay', '34-masa-pay'],
+        slotLabels: { '32-masa-pay': '後端', '32-fe-pay': '前端', '33-masa-pay': '後端', '34-masa-pay': '後端' },
         alert: '⚠ 3-2 後端展延 +17 天至 12/3，與 3-3（11/17 起）重疊 17 天；3-2 前端與前端-CP 同步至 12/18。'
       },
       {
@@ -2544,7 +2550,7 @@
         title: 'CESIDP 身分驗證',
         taskIds: ['32-cesidp', '33-cesidp', '33-cesidp-mbp'],
         slotLabels: { '33-cesidp-mbp': '多BP' },
-        alert: '⚠ 3-2（延至 11/27）與 3-3（11/2 起）重疊 26 天；Multiple BP 延至 2027/2/15（+34天），橫跨農曆春節 7 天連假！'
+        alert: '⚠ 3-3 CESIDP（v13）延至 2027/3/2（+36天），距離 3/4 SIT 僅剩 2 天！'
       }
     ];
 
