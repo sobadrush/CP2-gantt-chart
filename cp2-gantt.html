@@ -57,6 +57,8 @@
       --today-color: #DC2626;
       --guide-color: #0F766E;
       --guide-bg: rgba(15, 118, 110, 0.1);
+      --target-color: #9333EA;
+      --target-bg: rgba(147, 51, 234, 0.1);
       --overlap-color: #B91C1C;
 
       /* 排版尺寸 */
@@ -114,6 +116,8 @@
       --today-color: #EF4444;
       --guide-color: #14B8A6;
       --guide-bg: rgba(20, 184, 166, 0.16);
+      --target-color: #A855F7;
+      --target-bg: rgba(168, 85, 247, 0.16);
       --warn-color: #F87171;
       --warn-bg: rgba(239, 68, 68, 0.12);
       --warn-border: rgba(239, 68, 68, 0.3);
@@ -709,6 +713,12 @@
       border-left: 2px dashed var(--guide-color);
     }
 
+    .legend-swatch.target {
+      width: 0;
+      height: 13px;
+      border-left: 2px dotted var(--target-color);
+    }
+
     .legend-swatch.holiday {
       width: 12px;
       height: 12px;
@@ -1097,6 +1107,224 @@
       font-size: 11px;
       font-weight: 600;
       white-space: nowrap;
+    }
+
+    /* CP2-MASA 團隊目標時間點線與旗標 */
+    .masa-target-header-marker {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dotted var(--target-color);
+      z-index: 27;
+      pointer-events: none;
+    }
+
+    .masa-target-flag {
+      position: absolute;
+      top: 3px;
+      left: 0;
+      transform: translateX(-50%);
+      background: var(--target-color);
+      color: #FFFFFF;
+      font-family: var(--font-sans);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      cursor: grab;
+      pointer-events: auto;
+      box-shadow: 0 1px 4px rgba(147, 51, 234, 0.35);
+      max-width: 170px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      user-select: none;
+    }
+
+    .masa-target-flag:active {
+      cursor: grabbing;
+    }
+
+    .masa-target-flag:hover {
+      filter: brightness(1.1);
+      z-index: 32;
+    }
+
+    .masa-target-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 0;
+      border-left: 1.5px dotted var(--target-color);
+      pointer-events: none;
+      opacity: 0.9;
+    }
+
+    .masa-target-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(168, 85, 247, 0.08);
+      border-left: 1.5px dotted var(--target-color);
+      border-right: 1.5px dotted var(--target-color);
+      pointer-events: none;
+    }
+
+    .masa-target-header-band {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(168, 85, 247, 0.14);
+      z-index: 27;
+      pointer-events: none;
+    }
+
+    .masa-target-header-band .masa-target-flag {
+      left: 50%;
+    }
+
+    .gantt-card.is-picking-target,
+    .gantt-card.is-picking-target .gantt-viewport,
+    .gantt-card.is-picking-target .row-track,
+    .gantt-card.is-picking-target .group-track,
+    .gantt-card.is-picking-target .month-row {
+      cursor: crosshair !important;
+    }
+
+    .target-pick-preview {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      background: rgba(168, 85, 247, 0.22);
+      border-left: 2px solid var(--target-color);
+      border-right: 2px solid var(--target-color);
+      pointer-events: none;
+      z-index: 29;
+      display: none;
+    }
+
+    .target-pick-preview-label {
+      position: sticky;
+      top: 6px;
+      display: inline-block;
+      margin-left: 6px;
+      background: var(--target-color);
+      color: #FFF;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 4px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(147, 51, 234, 0.45);
+    }
+
+    .btn-pin-target {
+      height: 23px;
+      padding: 0 8px;
+      font-size: 11px;
+      border-color: rgba(168, 85, 247, 0.45);
+      color: var(--target-color);
+      background: var(--target-bg);
+      font-weight: 600;
+    }
+
+    .btn-pin-target:hover,
+    .btn-pin-target.active {
+      background: var(--target-color);
+      color: #FFFFFF;
+      border-color: var(--target-color);
+    }
+
+    /* 目標管理 Modal 表單與清單 */
+    .target-form {
+      display: grid;
+      grid-template-columns: 1.2fr 135px 135px 115px 1.2fr auto;
+      gap: 8px;
+      align-items: end;
+      padding: 12px 14px;
+      background: var(--bg-header);
+      border: 1px solid var(--border-hair);
+      border-radius: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 860px) {
+      .target-form {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .target-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .target-field input,
+    .target-field select {
+      height: 31px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      outline: none;
+    }
+
+    .target-field input:focus,
+    .target-field select:focus {
+      border-color: var(--target-color);
+    }
+
+    .target-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .target-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-hair);
+      background: var(--bg-header);
+    }
+
+    .target-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .target-date-badge {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: var(--target-bg);
+      color: var(--target-color);
+      border: 1px solid rgba(168, 85, 247, 0.35);
+      white-space: nowrap;
+    }
+
+    .target-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     /* 批次群組標題列（與細部內容列明確拉開視覺層級） */
@@ -2055,6 +2283,9 @@
           <button id="btnScheduleModal" class="btn" title="開啟各階段關鍵時程總表（支援跨階段比較與複製 Markdown）">
             關鍵時程表
           </button>
+          <button id="btnMasaTargets" class="btn" style="border-color:rgba(168,85,247,0.5);color:var(--target-color)" title="新增／管理屬於 CP2-MASA 團隊的目標時間點">
+            ⚑ MASA 目標 (0)
+          </button>
           <div class="segmented" id="zoomGroup" title="切換時間軸縮放密度">
             <button data-zoom="compact">全貌</button>
             <button data-zoom="normal" class="active">標準</button>
@@ -2096,6 +2327,11 @@
             <input type="checkbox" id="chkHolidays" checked style="display:none" />
             <span class="chip-dot" style="background:#D97706"></span>
             <span>台灣連假</span>
+          </label>
+          <label class="chip active" id="chipMasaTargets" title="顯示或隱藏自訂的 CP2-MASA 團隊目標時間點">
+            <input type="checkbox" id="chkMasaTargets" checked style="display:none" />
+            <span class="chip-dot" style="background:var(--target-color)"></span>
+            <span>MASA 目標線</span>
           </label>
 
           <div class="date-picker-wrap" title="系統當天日期（紅線），用於計算戰情總覽進度">
@@ -2147,18 +2383,25 @@
           <span class="legend-item"><span class="legend-swatch diamond"></span>上線里程碑</span>
           <span class="legend-item"><span class="legend-swatch today"></span>今日線（當天）</span>
           <span class="legend-item"><span class="legend-swatch guide"></span>可拖曳對齊線</span>
+          <span class="legend-item"><span class="legend-swatch target"></span>CP2-MASA 團隊目標</span>
           <span class="legend-item"><span class="legend-swatch holiday"></span>台灣連續假期</span>
         </div>
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
           <span id="guideStatusPill" class="guide-status-pill"></span>
-          <span style="font-size:11px;color:var(--text-muted)">
-            拖曳對齊線或點擊月份標尺可對齊模組（←/→ 微調）
+          <button id="btnPickTargetMode" class="btn btn-pin-target" title="開啟後直接在甘特圖上點選單日或拖曳出區間，放開即可設定目標（亦可按住 Shift 直接於圖上拖曳）">
+            + 圖上點選／拖曳設目標
+          </button>
+          <button id="btnPinGuideTarget" class="btn btn-pin-target" title="將目前對齊線的日期快速標記為 CP2-MASA 團隊目標時間點">
+            釘選對齊線
+          </button>
+          <span id="pickModeHint" style="font-size:11px;color:var(--text-muted)">
+            Shift + 拖曳甘特圖亦可直接選取目標日期
           </span>
         </div>
       </div>
 
       <!-- 甘特圖主畫布 -->
-      <section class="gantt-card">
+      <section class="gantt-card" id="ganttCard">
         <div class="gantt-header-sticky" id="ganttHeaderSticky">
           <div class="gantt-header-scroll" id="ganttHeaderScroll">
             <!-- JS 動態渲染 Header（凍結於頂部並與下方畫布同步橫向捲動） -->
@@ -2209,6 +2452,63 @@
       </div>
       <div class="modal-body" id="scheduleModalBody">
         <!-- JS 動態渲染 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CP2-MASA 團隊目標時間點管理 Modal -->
+  <div class="modal-backdrop" id="masaTargetModal" role="dialog" aria-modal="true" aria-labelledby="masaTargetModalTitle">
+    <div class="modal-dialog" style="width:min(860px, 100%)">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <h3 id="masaTargetModalTitle">CP2-MASA 團隊目標時間點</h3>
+          <p>標記並追蹤專屬 CP2-MASA 團隊的內部里程碑或交付目標（自動儲存於本機瀏覽器）</p>
+        </div>
+        <div class="modal-header-actions">
+          <button id="btnExportTargets" class="btn">匯出 JSON</button>
+          <button id="btnImportTargets" class="btn">匯入 JSON</button>
+          <input type="file" id="importTargetsFile" accept=".json" style="display:none" />
+          <button id="btnTargetModalClose" class="btn">關閉</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <form class="target-form" id="masaTargetForm">
+          <input type="hidden" id="targetEditId" value="" />
+          <label class="target-field">
+            <span>目標名稱 *</span>
+            <input type="text" id="targetTitleInput" placeholder="例如：3-3 MASA 提測、規格定版" required maxlength="40" />
+          </label>
+          <label class="target-field">
+            <span>目標／起始日期 *</span>
+            <input type="date" id="targetDateInput" required />
+          </label>
+          <label class="target-field">
+            <span>結束日期 (選填)</span>
+            <input type="date" id="targetEndDateInput" title="留空或與起始日相同則顯示為單日旗標；若大於起始日則顯示為目標區間帶" />
+          </label>
+          <label class="target-field">
+            <span>所屬批次</span>
+            <select id="targetBatchInput">
+              <option value="CP2-MASA">CP2-MASA 全域</option>
+              <option value="3-1">3-1 保障總覽</option>
+              <option value="3-2">3-2 ILP契變</option>
+              <option value="3-3">3-3 SSO/外溢/通知</option>
+              <option value="3-4">3-4 雙因子等13項</option>
+              <option value="SHS">SHS 新外溢系統</option>
+              <option value="APP-I">APP-I</option>
+              <option value="APP-II">APP-II</option>
+            </select>
+          </label>
+          <label class="target-field">
+            <span>備註說明</span>
+            <input type="text" id="targetNoteInput" placeholder="選填：交付對象、驗收標準等" maxlength="120" />
+          </label>
+          <div style="display:flex;gap:6px">
+            <button type="submit" class="btn btn-core" id="btnSaveTarget" style="background:var(--target-color);border-color:var(--target-color);color:#FFF">新增目標</button>
+            <button type="button" class="btn" id="btnCancelEditTarget" style="display:none">取消</button>
+          </div>
+        </form>
+        <div class="target-list" id="masaTargetList"></div>
       </div>
     </div>
   </div>
@@ -2335,6 +2635,7 @@
         tasks: [
           { id: '33-req', name: '需求分析', category: 'phase', phaseType: 'req', start: '2026-09-14', end: '2026-10-30' },
           { id: '33-masa-cp', name: 'MASA-CP', category: 'dev', role: 'core', start: '2026-12-17', end: '2027-02-17', note: '緊接 3-2 MASA-CP（12/16 結束）零緩衝開工，共 63 天（含農曆春節期間）；含 Multiple BP 收尾（2027/2/16~2/17，7人天，S004-2120）' },
+          { id: '33-masa-notif', name: 'MASA-通知中心', sub: 'API 1/17 · Mock 1/22', category: 'dev', role: 'core', coreTag: 'MASA/CP', start: '2027-01-17', end: '2027-01-22', note: '通知中心串接：1/17 API 接口規格交給 CP2 → 1/22 開發完成（mock data）交給 CP2；真實 EDW 資料預計 2/15 完成' },
           { id: '33-fe-cp', name: '前端-CP', category: 'dev', role: 'core', start: '2026-12-16', end: '2027-03-03', note: '比 3-2 前端-CP 提前 3 天啟動，一路開發至 3/3 SIT 前夕（78 天）' },
           { id: '33-masa-pay', name: 'MASA/SSO-支付中樞', category: 'dev', role: 'core', coreTag: '支付中樞', start: '2026-11-17', end: '2027-02-17', note: '與 3-2 支付中樞重疊 17 天（11/17~12/3），全長 93 天' },
           { id: '33-tap', name: 'TAP', category: 'dev', role: 'ext', start: '2026-10-28', end: '2027-01-13' },
@@ -2714,6 +3015,8 @@
       sortCoreFirst: true,
       showPhaseRows: true,
       showHolidays: true,
+      showMasaTargets: true,
+      pickTargetMode: false,
       showGuide: true,
       activeBatches: new Set(['3-1', '3-2', '3-3', 'shs', '3-4', 'app-1', 'app-2', 'global']),
       collapsedBatches: new Set(),
@@ -3151,6 +3454,49 @@
       const viewport = document.getElementById('ganttViewport');
       const totalWidth = `calc(var(--sidebar-width) + ${trackWidth}px)`;
 
+      let masaTargetHeaderHtml = '';
+      let masaTargetLinesHtml = '';
+      if (state.showMasaTargets && masaTargets.length > 0) {
+        masaTargets.forEach(mt => {
+          const tx = dateToX(mt.date);
+          if (tx < 0 || tx > trackWidth) return;
+          const hasRange = mt.endDate && parseUTC(mt.endDate) > parseUTC(mt.date);
+          const endStr = hasRange ? mt.endDate : mt.date;
+          const tw = hasRange ? Math.max(8, durationDays(mt.date, endStr) * pxPerDay) : 0;
+          const dateBadgeText = hasRange ? `${formatShortDate(mt.date)}~${formatShortDate(endStr)}` : formatShortDate(mt.date);
+          const batchLabel = mt.batch ? `[${mt.batch}] ` : '';
+          const noteStr = mt.note ? `${batchLabel}${mt.note}` : `${batchLabel}CP2-MASA 團隊自訂目標（拖曳旗標可移日，點擊可編輯）`;
+
+          if (hasRange) {
+            masaTargetHeaderHtml += `
+              <div class="masa-target-header-band" style="left:${tx}px;width:${tw}px">
+                <span class="masa-target-flag"
+                      data-masa-target-id="${mt.id}"
+                      data-tip-type="masatarget"
+                      data-tip-title="⚑ MASA 目標區間 · ${escapeHtml(mt.title)}"
+                      data-tip-start="${mt.date}"
+                      data-tip-end="${endStr}"
+                      data-tip-note="${escapeHtml(noteStr)}">⚑ ${escapeHtml(mt.title)} ${dateBadgeText}</span>
+              </div>
+            `;
+            masaTargetLinesHtml += `<div class="masa-target-band" data-masa-line-id="${mt.id}" style="left:${tx}px;width:${tw}px"></div>`;
+          } else {
+            masaTargetHeaderHtml += `
+              <div class="masa-target-header-marker" style="left:${tx}px">
+                <span class="masa-target-flag"
+                      data-masa-target-id="${mt.id}"
+                      data-tip-type="masatarget"
+                      data-tip-title="⚑ MASA 目標 · ${escapeHtml(mt.title)}"
+                      data-tip-start="${mt.date}"
+                      data-tip-end="${mt.date}"
+                      data-tip-note="${escapeHtml(noteStr)}">⚑ ${escapeHtml(mt.title)} ${dateBadgeText}</span>
+              </div>
+            `;
+            masaTargetLinesHtml += `<div class="masa-target-line" data-masa-line-id="${mt.id}" style="left:${tx}px"></div>`;
+          }
+        });
+      }
+
       headerScroll.innerHTML = `
         <div class="gantt-header" style="width:${totalWidth}">
           <div class="gantt-corner">
@@ -3160,6 +3506,7 @@
           <div class="timeline-header" id="timelineHeader" style="width:${trackWidth}px">
             <div class="year-row">${yearsHtml}</div>
             <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}${holidayHeaderHtml}</div>
+            ${masaTargetHeaderHtml}
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-header-marker" style="left:${todayX}px">
                 <span class="today-badge">今日 ${formatShortDate(state.today)}</span>
@@ -3182,6 +3529,10 @@
           </div>
           ${rowsHtml}
           <div class="lines-overlay" style="width:${trackWidth}px">
+            <div class="target-pick-preview" id="targetPickPreview">
+              <span class="target-pick-preview-label" id="targetPickPreviewLabel"></span>
+            </div>
+            ${masaTargetLinesHtml}
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-line" style="left:${todayX}px"></div>
             ` : ''}
@@ -3768,6 +4119,209 @@
     });
 
     // =========================================================================
+    // 7.6 CP2-MASA 團隊目標時間點管理（localStorage 持久化）
+    // =========================================================================
+    const MASA_TARGET_STORAGE_KEY = 'cp2_masa_team_targets_v1';
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function loadMasaTargets() {
+      try {
+        const raw = localStorage.getItem(MASA_TARGET_STORAGE_KEY);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) return [];
+        return parsed.filter(item => item && item.id && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+          .map(item => ({
+            ...item,
+            endDate: item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) && parseUTC(item.endDate) >= parseUTC(item.date)
+              ? item.endDate
+              : ''
+          }));
+      } catch {
+        return [];
+      }
+    }
+
+    let masaTargets = loadMasaTargets();
+
+    function saveMasaTargets() {
+      try {
+        localStorage.setItem(MASA_TARGET_STORAGE_KEY, JSON.stringify(masaTargets));
+      } catch {
+        // 忽略無痕/受限環境儲存錯誤
+      }
+      updateMasaTargetButtonCount();
+    }
+
+    function updateMasaTargetButtonCount() {
+      const btn = document.getElementById('btnMasaTargets');
+      if (btn) btn.textContent = `⚑ MASA 目標 (${masaTargets.length})`;
+    }
+
+    function renderMasaTargetList() {
+      const listEl = document.getElementById('masaTargetList');
+      if (!listEl) return;
+      if (masaTargets.length === 0) {
+        listEl.innerHTML = `
+          <div style="padding:26px 16px;text-align:center;color:var(--text-muted);border:1px dashed var(--border-strong);border-radius:8px">
+            尚未標記任何 CP2-MASA 目標時間點。可於上方表單新增，或先將對齊線移至目標日期後點擊「+ 釘選為 MASA 目標」。
+          </div>
+        `;
+        return;
+      }
+      const sorted = [...masaTargets].sort((a, b) => a.date.localeCompare(b.date));
+      listEl.innerHTML = sorted.map(mt => {
+        const hasRange = mt.endDate && parseUTC(mt.endDate) > parseUTC(mt.date);
+        const dateText = hasRange
+          ? `${formatFullDate(mt.date)} ~ ${formatFullDate(mt.endDate)} (${durationDays(mt.date, mt.endDate)}天)`
+          : `${formatFullDate(mt.date)} (${getWeekdayZh(mt.date)})`;
+        const delta = diffDays(state.today, mt.date);
+        const deltaLabel = delta === 0 ? '今天' : (delta > 0 ? `${delta} 天後` : `${Math.abs(delta)} 天前`);
+        return `
+          <div class="target-item">
+            <div class="target-item-left">
+              <span class="target-date-badge">${dateText}</span>
+              <div style="min-width:0;flex:1">
+                <div style="font-weight:700;font-size:12.5px;color:var(--text-primary);display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+                  <span>${escapeHtml(mt.title)}</span>
+                  ${mt.batch ? `<span class="batch-tag">${escapeHtml(mt.batch)}</span>` : ''}
+                  <span style="font-size:10.5px;font-weight:500;color:var(--text-muted)">(${deltaLabel})</span>
+                </div>
+                ${mt.note ? `<div style="font-size:11px;color:var(--text-secondary);margin-top:2px">${escapeHtml(mt.note)}</div>` : ''}
+              </div>
+            </div>
+            <div class="target-item-actions">
+              <button class="btn" style="height:26px;font-size:11px" data-jump-target="${mt.date}">定位</button>
+              <button class="btn" style="height:26px;font-size:11px" data-edit-target="${mt.id}">編輯</button>
+              <button class="btn" style="height:26px;font-size:11px;color:var(--warn-color)" data-del-target="${mt.id}">刪除</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      listEl.querySelectorAll('[data-jump-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.jumpTarget;
+          closeMasaTargetModal();
+          state.showMasaTargets = true;
+          document.getElementById('chipMasaTargets').classList.add('active');
+          renderGantt();
+          const viewport = document.getElementById('ganttViewport');
+          viewport.scrollTo({ left: Math.max(0, dateToX(d) - 220), behavior: 'smooth' });
+        });
+      });
+
+      listEl.querySelectorAll('[data-edit-target]').forEach(btn => {
+        btn.addEventListener('click', () => fillMasaTargetForm(btn.dataset.editTarget));
+      });
+
+      listEl.querySelectorAll('[data-del-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          masaTargets = masaTargets.filter(item => item.id !== btn.dataset.delTarget);
+          saveMasaTargets();
+          renderMasaTargetList();
+          renderGantt();
+        });
+      });
+    }
+
+    function resetMasaTargetForm(defaultDate, defaultEndDate) {
+      document.getElementById('targetEditId').value = '';
+      document.getElementById('targetTitleInput').value = '';
+      document.getElementById('targetDateInput').value = defaultDate || state.guideDate || state.today;
+      document.getElementById('targetEndDateInput').value = defaultEndDate && defaultEndDate !== defaultDate ? defaultEndDate : '';
+      document.getElementById('targetBatchInput').value = 'CP2-MASA';
+      document.getElementById('targetNoteInput').value = '';
+      document.getElementById('btnSaveTarget').textContent = '新增目標';
+      document.getElementById('btnCancelEditTarget').style.display = 'none';
+    }
+
+    function fillMasaTargetForm(targetId) {
+      const mt = masaTargets.find(item => item.id === targetId);
+      if (!mt) return;
+      document.getElementById('targetEditId').value = mt.id;
+      document.getElementById('targetTitleInput').value = mt.title;
+      document.getElementById('targetDateInput').value = mt.date;
+      document.getElementById('targetEndDateInput').value = mt.endDate || '';
+      document.getElementById('targetBatchInput').value = mt.batch || 'CP2-MASA';
+      document.getElementById('targetNoteInput').value = mt.note || '';
+      document.getElementById('btnSaveTarget').textContent = '儲存變更';
+      document.getElementById('btnCancelEditTarget').style.display = 'inline-flex';
+      document.getElementById('targetTitleInput').focus();
+    }
+
+    function openMasaTargetModal(editId = null, prefillDate = null, prefillEndDate = null) {
+      renderMasaTargetList();
+      if (editId) {
+        fillMasaTargetForm(editId);
+      } else {
+        resetMasaTargetForm(prefillDate, prefillEndDate);
+      }
+      document.getElementById('masaTargetModal').classList.add('open');
+      if (!editId) {
+        setTimeout(() => document.getElementById('targetTitleInput').focus(), 40);
+      }
+    }
+
+    function setPickTargetMode(enabled) {
+      state.pickTargetMode = enabled;
+      const btn = document.getElementById('btnPickTargetMode');
+      const card = document.getElementById('ganttCard');
+      const hint = document.getElementById('pickModeHint');
+      if (btn) btn.classList.toggle('active', enabled);
+      if (card) card.classList.toggle('is-picking-target', enabled);
+      if (hint) {
+        hint.textContent = enabled
+          ? '標記模式中：於甘特圖點選單日或拖曳區間，放開即設定目標（Esc 取消）'
+          : 'Shift + 拖曳甘特圖亦可直接選取目標日期';
+        hint.style.color = enabled ? 'var(--target-color)' : 'var(--text-muted)';
+        hint.style.fontWeight = enabled ? '600' : '400';
+      }
+    }
+
+    // 圖上直接點選／拖曳設定目標 & 既有目標旗標拖曳平移
+    let isPickingTarget = false;
+    let pickStartDate = null;
+    let pickEndDate = null;
+    let dragMasaTarget = null;
+
+    function clientXToTimelineDate(clientX) {
+      const header = document.getElementById('timelineHeader');
+      if (!header) return state.today;
+      const rect = header.getBoundingClientRect();
+      return xToDateStr(rect ? (clientX - rect.left) : 0);
+    }
+
+    function updatePickPreview() {
+      const preview = document.getElementById('targetPickPreview');
+      const label = document.getElementById('targetPickPreviewLabel');
+      if (!preview || !pickStartDate || !pickEndDate) return;
+      const s = parseUTC(pickStartDate) <= parseUTC(pickEndDate) ? pickStartDate : pickEndDate;
+      const e = parseUTC(pickStartDate) <= parseUTC(pickEndDate) ? pickEndDate : pickStartDate;
+      const x = dateToX(s);
+      const w = Math.max(4, durationDays(s, e) * getPxPerDay());
+      preview.style.display = 'block';
+      preview.style.left = `${x}px`;
+      preview.style.width = `${w}px`;
+      if (label) {
+        label.textContent = s === e
+          ? `⚑ ${formatShortDate(s)} (${getWeekdayZh(s)})`
+          : `⚑ ${formatShortDate(s)} ~ ${formatShortDate(e)} (${durationDays(s, e)}天)`;
+      }
+    }
+
+    function closeMasaTargetModal() {
+      document.getElementById('masaTargetModal').classList.remove('open');
+    }
+
+    // =========================================================================
     // 8. 綁定甘特圖與工具列事件
     // =========================================================================
     function bindGanttEvents() {
@@ -3833,7 +4387,43 @@
       });
 
       bindGuideInteractions();
+
+      // 既有 MASA 目標旗標：拖曳改日期 / 短按編輯
+      document.querySelectorAll('.masa-target-flag[data-masa-target-id]').forEach(el => {
+        el.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const mt = masaTargets.find(item => item.id === el.dataset.masaTargetId);
+          if (!mt) return;
+          dragMasaTarget = {
+            id: mt.id,
+            startX: e.clientX,
+            origDate: mt.date,
+            origEndDate: mt.endDate || '',
+            moved: false
+          };
+          hideTooltip();
+        });
+      });
+
+      // 圖上點選／拖曳建立目標（表頭月份列每次重繪會重建）
+      const monthRow = document.getElementById('monthRow');
+      if (monthRow) monthRow.addEventListener('pointerdown', startCanvasPick);
     }
+
+    function startCanvasPick(e) {
+      if (!state.pickTargetMode && !e.shiftKey) return;
+      if (e.button !== 0) return;
+      if (e.target.closest('.row-sidebar, .group-sidebar, .gantt-corner, .guide-handle, .masa-target-flag')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      isPickingTarget = true;
+      pickStartDate = clientXToTimelineDate(e.clientX);
+      pickEndDate = pickStartDate;
+      updatePickPreview();
+    }
+
+    document.getElementById('ganttViewport').addEventListener('pointerdown', startCanvasPick);
 
     function syncBatchChips() {
       document.querySelectorAll('.chip[data-batch]').forEach(chip => {
@@ -3942,6 +4532,150 @@
       renderGantt();
     });
 
+    document.getElementById('chipMasaTargets').addEventListener('click', (e) => {
+      e.preventDefault();
+      state.showMasaTargets = !state.showMasaTargets;
+      document.getElementById('chipMasaTargets').classList.toggle('active', state.showMasaTargets);
+      renderGantt();
+    });
+
+    document.getElementById('btnMasaTargets').addEventListener('click', () => openMasaTargetModal());
+    document.getElementById('btnPickTargetMode').addEventListener('click', () => setPickTargetMode(!state.pickTargetMode));
+    document.getElementById('btnPinGuideTarget').addEventListener('click', () => openMasaTargetModal(null, state.guideDate));
+    document.getElementById('btnTargetModalClose').addEventListener('click', closeMasaTargetModal);
+    document.getElementById('masaTargetModal').addEventListener('click', (e) => {
+      if (e.target.id === 'masaTargetModal') closeMasaTargetModal();
+    });
+    document.getElementById('btnCancelEditTarget').addEventListener('click', () => resetMasaTargetForm());
+
+    window.addEventListener('pointermove', (e) => {
+      if (isPickingTarget) {
+        pickEndDate = clientXToTimelineDate(e.clientX);
+        updatePickPreview();
+      } else if (dragMasaTarget) {
+        if (Math.abs(e.clientX - dragMasaTarget.startX) >= 4) {
+          dragMasaTarget.moved = true;
+          const deltaDays = Math.round((e.clientX - dragMasaTarget.startX) / getPxPerDay());
+          const nextStart = clampDateStr(addDaysStr(dragMasaTarget.origDate, deltaDays));
+          const actualDelta = diffDays(dragMasaTarget.origDate, nextStart);
+          const nextEnd = dragMasaTarget.origEndDate
+            ? clampDateStr(addDaysStr(dragMasaTarget.origEndDate, actualDelta))
+            : '';
+          const mt = masaTargets.find(item => item.id === dragMasaTarget.id);
+          if (mt) {
+            mt.date = nextStart;
+            if (mt.endDate) mt.endDate = nextEnd;
+          }
+          const flagEl = document.querySelector(`.masa-target-flag[data-masa-target-id="${dragMasaTarget.id}"]`);
+          const wrapEl = flagEl ? flagEl.parentElement : null;
+          const lineEl = document.querySelector(`[data-masa-line-id="${dragMasaTarget.id}"]`);
+          const nx = dateToX(nextStart);
+          if (wrapEl) wrapEl.style.left = `${nx}px`;
+          if (lineEl) lineEl.style.left = `${nx}px`;
+          if (flagEl && mt) {
+            const labelDates = mt.endDate && parseUTC(mt.endDate) > parseUTC(mt.date)
+              ? `${formatShortDate(mt.date)}~${formatShortDate(mt.endDate)}`
+              : formatShortDate(mt.date);
+            flagEl.textContent = `⚑ ${mt.title} ${labelDates}`;
+          }
+        }
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isPickingTarget) {
+        isPickingTarget = false;
+        const preview = document.getElementById('targetPickPreview');
+        if (preview) preview.style.display = 'none';
+        const s = parseUTC(pickStartDate) <= parseUTC(pickEndDate) ? pickStartDate : pickEndDate;
+        const eDate = parseUTC(pickStartDate) <= parseUTC(pickEndDate) ? pickEndDate : pickStartDate;
+        setPickTargetMode(false);
+        openMasaTargetModal(null, s, eDate);
+      } else if (dragMasaTarget) {
+        const info = dragMasaTarget;
+        dragMasaTarget = null;
+        if (info.moved) {
+          saveMasaTargets();
+          renderGantt();
+        } else {
+          openMasaTargetModal(info.id);
+        }
+      }
+    });
+
+    document.getElementById('masaTargetForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = document.getElementById('targetEditId').value;
+      const title = document.getElementById('targetTitleInput').value.trim();
+      const date = clampDateStr(document.getElementById('targetDateInput').value);
+      const rawEnd = document.getElementById('targetEndDateInput').value;
+      const endDate = rawEnd && parseUTC(rawEnd) > parseUTC(date) ? clampDateStr(rawEnd) : '';
+      const batch = document.getElementById('targetBatchInput').value;
+      const note = document.getElementById('targetNoteInput').value.trim();
+      if (!title || !date) return;
+
+      if (editId) {
+        masaTargets = masaTargets.map(item => item.id === editId ? { ...item, title, date, endDate, batch, note } : item);
+      } else {
+        masaTargets.push({
+          id: 'mt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+          title,
+          date,
+          endDate,
+          batch,
+          note
+        });
+      }
+      saveMasaTargets();
+      state.showMasaTargets = true;
+      document.getElementById('chipMasaTargets').classList.add('active');
+      resetMasaTargetForm(date, '');
+      renderMasaTargetList();
+      renderGantt();
+    });
+
+    document.getElementById('btnExportTargets').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(masaTargets, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `cp2-masa-targets-${state.today}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('btnImportTargets').addEventListener('click', () => {
+      document.getElementById('importTargetsFile').click();
+    });
+
+    document.getElementById('importTargetsFile').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(reader.result);
+          if (!Array.isArray(imported)) throw new Error('Invalid format');
+          const valid = imported.filter(item => item && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+            .map(item => ({
+              id: item.id || ('mt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
+              title: String(item.title).slice(0, 40),
+              date: clampDateStr(item.date),
+              batch: item.batch || 'CP2-MASA',
+              note: item.note ? String(item.note).slice(0, 120) : ''
+            }));
+          masaTargets = valid;
+          saveMasaTargets();
+          renderMasaTargetList();
+          renderGantt();
+        } catch {
+          alert('JSON 格式不正確，請確認匯入檔案內容。');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
     document.getElementById('todayInput').addEventListener('change', (e) => {
       if (e.target.value) {
         state.today = e.target.value;
@@ -3974,7 +4708,11 @@
     document.getElementById('btnCopyScheduleMd').addEventListener('click', function () { copyScheduleMarkdown(this); });
     document.getElementById('btnModalCopyMd').addEventListener('click', function () { copyScheduleMarkdown(this); });
     window.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') closeScheduleModal();
+      if (e.key === 'Escape') {
+        closeScheduleModal();
+        closeMasaTargetModal();
+        if (state.pickTargetMode) setPickTargetMode(false);
+      }
     });
 
     document.getElementById('chipGuide').addEventListener('click', (e) => {
@@ -4071,8 +4809,8 @@
       let startX = 0;
       let scrollLeft = 0;
       vp.addEventListener('mousedown', (e) => {
-        if (isDraggingGuide) return;
-        if (e.target.closest('.row-sidebar, .group-sidebar, .task-bar, .pmo-bar, .milestone-wrap, .guide-handle, .guide-line-hitarea, .month-row')) return;
+        if (isDraggingGuide || isPickingTarget || dragMasaTarget || state.pickTargetMode || e.shiftKey) return;
+        if (e.target.closest('.row-sidebar, .group-sidebar, .task-bar, .pmo-bar, .milestone-wrap, .guide-handle, .guide-line-hitarea, .month-row, .masa-target-flag')) return;
         isDown = true;
         vp.classList.add('dragging');
         startX = e.pageX - vp.offsetLeft;
@@ -4095,6 +4833,7 @@
     // =========================================================================
     document.getElementById('todayInput').value = state.today;
     document.getElementById('guideInput').value = state.guideDate;
+    updateMasaTargetButtonCount();
     renderFocusPanel();
     renderSummaryCards();
     renderGantt();
