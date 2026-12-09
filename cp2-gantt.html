@@ -827,6 +827,12 @@
       background: var(--bg-header);
     }
 
+    .target-row {
+      position: relative;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--bg-header);
+    }
+
     .year-row {
       position: relative;
       height: 24px;
@@ -3456,21 +3462,53 @@
 
       let masaTargetHeaderHtml = '';
       let masaTargetLinesHtml = '';
+      let targetRowHeight = 0;
       if (state.showMasaTargets && masaTargets.length > 0) {
-        masaTargets.forEach(mt => {
-          const tx = dateToX(mt.date);
-          if (tx < 0 || tx > trackWidth) return;
-          const hasRange = mt.endDate && parseUTC(mt.endDate) > parseUTC(mt.date);
-          const endStr = hasRange ? mt.endDate : mt.date;
-          const tw = hasRange ? Math.max(8, durationDays(mt.date, endStr) * pxPerDay) : 0;
-          const dateBadgeText = hasRange ? `${formatShortDate(mt.date)}~${formatShortDate(endStr)}` : formatShortDate(mt.date);
+        const visibleTargets = masaTargets
+          .map(mt => {
+            const tx = dateToX(mt.date);
+            if (tx < 0 || tx > trackWidth) return null;
+            const hasRange = mt.endDate && parseUTC(mt.endDate) > parseUTC(mt.date);
+            const endStr = hasRange ? mt.endDate : mt.date;
+            const tw = hasRange ? Math.max(8, durationDays(mt.date, endStr) * pxPerDay) : 0;
+            const dateBadgeText = hasRange ? `${formatShortDate(mt.date)}~${formatShortDate(endStr)}` : formatShortDate(mt.date);
+            const label = `⚑ ${mt.title} ${dateBadgeText}`;
+            const centerX = hasRange ? tx + tw / 2 : tx;
+            const estWidth = Math.min(174, label.length * 9.5 + 22);
+            return { mt, tx, tw, hasRange, endStr, dateBadgeText, label, centerX, estWidth };
+          })
+          .filter(Boolean)
+          .sort((a, b) => a.centerX - b.centerX);
+
+        // 自動錯層避免多個目標旗標水平重疊
+        const laneEnds = [];
+        visibleTargets.forEach(item => {
+          const leftEdge = item.centerX - item.estWidth / 2;
+          const rightEdge = item.centerX + item.estWidth / 2;
+          let lane = laneEnds.findIndex(endX => leftEdge >= endX + 6);
+          if (lane === -1) {
+            lane = laneEnds.length;
+            laneEnds.push(rightEdge);
+          } else {
+            laneEnds[lane] = rightEdge;
+          }
+          item.lane = lane;
+        });
+
+        const laneCount = Math.max(1, laneEnds.length);
+        targetRowHeight = laneCount * 22 + 4;
+
+        visibleTargets.forEach(item => {
+          const { mt, tx, tw, hasRange, endStr, dateBadgeText, lane } = item;
           const batchLabel = mt.batch ? `[${mt.batch}] ` : '';
           const noteStr = mt.note ? `${batchLabel}${mt.note}` : `${batchLabel}CP2-MASA 團隊自訂目標（拖曳旗標可移日，點擊可編輯）`;
+          const flagTop = lane * 22 + 3;
 
           if (hasRange) {
             masaTargetHeaderHtml += `
               <div class="masa-target-header-band" style="left:${tx}px;width:${tw}px">
                 <span class="masa-target-flag"
+                      style="top:${flagTop}px"
                       data-masa-target-id="${mt.id}"
                       data-tip-type="masatarget"
                       data-tip-title="⚑ MASA 目標區間 · ${escapeHtml(mt.title)}"
@@ -3484,6 +3522,7 @@
             masaTargetHeaderHtml += `
               <div class="masa-target-header-marker" style="left:${tx}px">
                 <span class="masa-target-flag"
+                      style="top:${flagTop}px"
                       data-masa-target-id="${mt.id}"
                       data-tip-type="masatarget"
                       data-tip-title="⚑ MASA 目標 · ${escapeHtml(mt.title)}"
@@ -3504,16 +3543,17 @@
             <div class="gantt-corner-sub">點擊批次列可展開／收合細部模組</div>
           </div>
           <div class="timeline-header" id="timelineHeader" style="width:${trackWidth}px">
+            ${targetRowHeight > 0 ? `<div class="target-row" style="height:${targetRowHeight}px"></div>` : ''}
             <div class="year-row">${yearsHtml}</div>
             <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}${holidayHeaderHtml}</div>
             ${masaTargetHeaderHtml}
             ${todayX >= 0 && todayX <= trackWidth ? `
-              <div class="today-header-marker" style="left:${todayX}px">
+              <div class="today-header-marker" style="left:${todayX}px;top:${targetRowHeight}px">
                 <span class="today-badge">今日 ${formatShortDate(state.today)}</span>
               </div>
             ` : ''}
             ${state.showGuide && guideX >= 0 && guideX <= trackWidth ? `
-              <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px">
+              <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px;top:${targetRowHeight}px">
                 <span class="guide-handle" id="guideHandle" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
               </div>
             ` : ''}
