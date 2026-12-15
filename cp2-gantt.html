@@ -862,21 +862,30 @@
 
     .month-row {
       position: relative;
-      height: 28px;
+      height: 36px;
+      cursor: crosshair;
     }
 
     .month-cell {
       position: absolute;
       top: 0;
       bottom: 0;
+      padding-top: 4px;
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: center;
       font-family: var(--font-mono);
       font-size: 11px;
       font-weight: 600;
       color: var(--text-secondary);
       border-right: 1px solid var(--border-hair);
+    }
+
+    .guide-row {
+      position: relative;
+      height: 24px;
+      border-top: 1px solid var(--border-hair);
+      background: var(--bg-header);
     }
 
     .month-cell.is-current-month {
@@ -1040,7 +1049,7 @@
 
     .guide-handle {
       position: absolute;
-      top: 26px;
+      top: 2px;
       left: 0;
       transform: translateX(-50%);
       background: var(--guide-color);
@@ -1058,6 +1067,7 @@
       display: inline-flex;
       align-items: center;
       gap: 4px;
+      z-index: 31;
     }
 
     .guide-handle:hover,
@@ -1122,7 +1132,7 @@
       bottom: 0;
       width: 0;
       border-left: 1.5px dotted var(--target-color);
-      z-index: 27;
+      z-index: 25;
       pointer-events: none;
     }
 
@@ -1142,10 +1152,11 @@
       cursor: grab;
       pointer-events: auto;
       box-shadow: 0 1px 4px rgba(147, 51, 234, 0.35);
-      max-width: 170px;
+      max-width: 190px;
       overflow: hidden;
       text-overflow: ellipsis;
       user-select: none;
+      z-index: 33;
     }
 
     .masa-target-flag:active {
@@ -1182,7 +1193,7 @@
       top: 0;
       bottom: 0;
       background: rgba(168, 85, 247, 0.14);
-      z-index: 27;
+      z-index: 25;
       pointer-events: none;
     }
 
@@ -3506,9 +3517,9 @@
 
           if (hasRange) {
             masaTargetHeaderHtml += `
-              <div class="masa-target-header-band" style="left:${tx}px;width:${tw}px">
+              <div class="masa-target-header-band" style="left:${tx}px;width:${tw}px;top:${flagTop}px">
                 <span class="masa-target-flag"
-                      style="top:${flagTop}px"
+                      style="top:0"
                       data-masa-target-id="${mt.id}"
                       data-tip-type="masatarget"
                       data-tip-title="⚑ MASA 目標區間 · ${escapeHtml(mt.title)}"
@@ -3520,9 +3531,9 @@
             masaTargetLinesHtml += `<div class="masa-target-band" data-masa-line-id="${mt.id}" style="left:${tx}px;width:${tw}px"></div>`;
           } else {
             masaTargetHeaderHtml += `
-              <div class="masa-target-header-marker" style="left:${tx}px">
+              <div class="masa-target-header-marker" style="left:${tx}px;top:${flagTop}px">
                 <span class="masa-target-flag"
-                      style="top:${flagTop}px"
+                      style="top:0"
                       data-masa-target-id="${mt.id}"
                       data-tip-type="masatarget"
                       data-tip-title="⚑ MASA 目標 · ${escapeHtml(mt.title)}"
@@ -3536,6 +3547,8 @@
         });
       }
 
+      const guideRowTop = targetRowHeight + 24 + 36;
+
       headerScroll.innerHTML = `
         <div class="gantt-header" style="width:${totalWidth}">
           <div class="gantt-corner">
@@ -3546,6 +3559,7 @@
             ${targetRowHeight > 0 ? `<div class="target-row" style="height:${targetRowHeight}px"></div>` : ''}
             <div class="year-row">${yearsHtml}</div>
             <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}${holidayHeaderHtml}</div>
+            ${state.showGuide ? `<div class="guide-row"></div>` : ''}
             ${masaTargetHeaderHtml}
             ${todayX >= 0 && todayX <= trackWidth ? `
               <div class="today-header-marker" style="left:${todayX}px;top:${targetRowHeight}px">
@@ -3554,7 +3568,7 @@
             ` : ''}
             ${state.showGuide && guideX >= 0 && guideX <= trackWidth ? `
               <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px;top:${targetRowHeight}px">
-                <span class="guide-handle" id="guideHandle" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
+                <span class="guide-handle" id="guideHandle" style="top:${guideRowTop - targetRowHeight + 2}px" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
               </div>
             ` : ''}
           </div>
@@ -4159,9 +4173,16 @@
     });
 
     // =========================================================================
-    // 7.6 CP2-MASA 團隊目標時間點管理（localStorage 持久化）
+    // 7.6 CP2-MASA 團隊目標時間點管理（內建預設 + localStorage 持久化）
     // =========================================================================
     const MASA_TARGET_STORAGE_KEY = 'cp2_masa_team_targets_v1';
+    const MASA_TARGET_DELETED_DEFAULTS_KEY = 'cp2_masa_deleted_defaults_v1';
+
+    const DEFAULT_MASA_TARGETS = [
+      { id: 'def-authn-cesidp', title: 'AuthN+CESIDP串接完成', date: '2026-12-16', endDate: '', batch: '3-3', note: 'CP2-MASA 團隊預設目標時間點' },
+      { id: 'def-32-api', title: '3-2 API 開發完成', date: '2026-12-16', endDate: '', batch: '3-2', note: 'CP2-MASA 團隊預設目標時間點' },
+      { id: 'def-notif-mock', title: '通知中心 mock API 可接', date: '2026-12-22', endDate: '', batch: '3-3', note: 'CP2-MASA 團隊預設目標時間點' }
+    ];
 
     function escapeHtml(str) {
       return String(str || '')
@@ -4171,21 +4192,51 @@
         .replace(/"/g, '&quot;');
     }
 
+    function getDeletedDefaultIds() {
+      try {
+        const raw = localStorage.getItem(MASA_TARGET_DELETED_DEFAULTS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return new Set(Array.isArray(arr) ? arr : []);
+      } catch {
+        return new Set();
+      }
+    }
+
+    function markDefaultTargetDeleted(id) {
+      try {
+        const set = getDeletedDefaultIds();
+        set.add(id);
+        localStorage.setItem(MASA_TARGET_DELETED_DEFAULTS_KEY, JSON.stringify([...set]));
+      } catch {
+        // 忽略受限環境錯誤
+      }
+    }
+
     function loadMasaTargets() {
       try {
+        const deletedIds = getDeletedDefaultIds();
         const raw = localStorage.getItem(MASA_TARGET_STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return [];
-        return parsed.filter(item => item && item.id && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
-          .map(item => ({
-            ...item,
-            endDate: item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) && parseUTC(item.endDate) >= parseUTC(item.date)
-              ? item.endDate
-              : ''
-          }));
+        const stored = raw ? JSON.parse(raw) : [];
+        const validStored = Array.isArray(stored)
+          ? stored.filter(item => item && item.id && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+              .map(item => ({
+                ...item,
+                endDate: item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) && parseUTC(item.endDate) >= parseUTC(item.date)
+                  ? item.endDate
+                  : ''
+              }))
+          : [];
+
+        // 合併內建預設目標（避免與使用者既有同名稱+同日期項目重複）
+        const merged = [...validStored];
+        DEFAULT_MASA_TARGETS.forEach(def => {
+          if (deletedIds.has(def.id)) return;
+          const exists = merged.some(item => item.id === def.id || (item.title === def.title && item.date === def.date));
+          if (!exists) merged.push({ ...def });
+        });
+        return merged;
       } catch {
-        return [];
+        return DEFAULT_MASA_TARGETS.map(d => ({ ...d }));
       }
     }
 
@@ -4264,7 +4315,11 @@
 
       listEl.querySelectorAll('[data-del-target]').forEach(btn => {
         btn.addEventListener('click', () => {
-          masaTargets = masaTargets.filter(item => item.id !== btn.dataset.delTarget);
+          const targetId = btn.dataset.delTarget;
+          if (DEFAULT_MASA_TARGETS.some(d => d.id === targetId)) {
+            markDefaultTargetDeleted(targetId);
+          }
+          masaTargets = masaTargets.filter(item => item.id !== targetId);
           saveMasaTargets();
           renderMasaTargetList();
           renderGantt();
