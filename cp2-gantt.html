@@ -7,59 +7,60 @@
   <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
   <style>
     :root {
-      --bg-canvas: #F8FAFC;
+      /* 風格 D：Oceanic Harbor（南山海港藍綠 — 亮色預設） */
+      --bg-canvas: #F2F6FA;
       --bg-surface: #FFFFFF;
-      --bg-subtle: #F1F5F9;
-      --bg-header: #FAFBFD;
-      --group-row-bg: #E2E8F0;
-      --group-sidebar-bg: #DBE3EE;
-      --group-border-top: #94A3B8;
-      --border-hair: #E2E8F0;
-      --border-strong: #CBD5E1;
-      --text-primary: #0F172A;
-      --text-secondary: #475569;
-      --text-muted: #94A3B8;
+      --bg-subtle: #EBF1F8;
+      --bg-header: #F5F9FD;
+      --group-row-bg: #DCE6F2;
+      --group-sidebar-bg: #D2DFEE;
+      --group-border-top: #8CA4C0;
+      --border-hair: #DCE5F0;
+      --border-strong: #C1D1E4;
+      --text-primary: #0F243E;
+      --text-secondary: #435A75;
+      --text-muted: #7086A1;
 
-      /* MASA / CP 核心高亮色系（專業鈷藍） */
-      --core-accent: #1D4ED8;
-      --core-accent-bright: #2563EB;
-      --core-grad: #1D4ED8;
-      --core-row-bg: rgba(37, 99, 235, 0.048);
-      --core-row-bg-hover: rgba(37, 99, 235, 0.088);
-      --core-border: rgba(29, 78, 216, 0.28);
-      --core-shadow: 0 1px 4px rgba(29, 78, 216, 0.22);
+      /* MASA / CP 核心高亮色系（海港企業藍） */
+      --core-accent: #0F5298;
+      --core-accent-bright: #0284C7;
+      --core-grad: #0F5298;
+      --core-row-bg: rgba(15, 82, 152, 0.055);
+      --core-row-bg-hover: rgba(15, 82, 152, 0.1);
+      --core-border: rgba(15, 82, 152, 0.3);
+      --core-shadow: 0 1px 4px rgba(15, 82, 152, 0.22);
 
       /* 次要關聯（前端-支付中樞） */
-      --adj-accent: #0369A1;
-      --adj-bar: #54799B;
+      --adj-accent: #0E7490;
+      --adj-bar: #3B7A9E;
 
-      /* 外圍協力系統模組（克制低飽和冷灰） */
-      --ext-bar: #8A9BB0;
-      --ext-bar-hover: #72859D;
-      --ext-row-hover: rgba(15, 23, 42, 0.025);
+      /* 外圍協力系統模組（海霧灰藍） */
+      --ext-bar: #7D91A8;
+      --ext-bar-hover: #677D96;
+      --ext-row-hover: rgba(15, 36, 62, 0.025);
 
-      /* PMO 總覽階段色（低飽和商務莫蘭迪色階） */
-      --phase-req: #6E907B;
-      --phase-dev: #334155;
-      --phase-sit: #64748B;
-      --phase-uatq: #C2A055;
-      --phase-uatr: #8FA999;
-      --phase-deploy: #1E293B;
-      --phase-ext-test: #4E6E8E;
-      --phase-closed: #8A96A8;
+      /* PMO 總覽階段色（海港藍綠與暖金協調階調） */
+      --phase-req: #2D8A73;
+      --phase-dev: #1E3A5F;
+      --phase-sit: #566E8A;
+      --phase-uatq: #C68B2C;
+      --phase-uatr: #489381;
+      --phase-deploy: #0F243E;
+      --phase-ext-test: #3A6B9C;
+      --phase-closed: #7A8FA8;
 
       /* 警示 / 變更 / 今日線 / 對齊線 */
-      --warn-color: #B91C1C;
-      --warn-bg: #FEF2F2;
-      --warn-border: #FECACA;
-      --ghost-bg: rgba(148, 163, 184, 0.14);
-      --ghost-border: #94A3B8;
-      --today-color: #DC2626;
-      --guide-color: #0F766E;
-      --guide-bg: rgba(15, 118, 110, 0.1);
-      --target-color: #9333EA;
-      --target-bg: rgba(147, 51, 234, 0.1);
-      --overlap-color: #B91C1C;
+      --warn-color: #B42318;
+      --warn-bg: #FEF3F2;
+      --warn-border: #FECDCA;
+      --ghost-bg: rgba(125, 145, 168, 0.15);
+      --ghost-border: #8A9DB4;
+      --today-color: #D92D20;
+      --guide-color: #0E9384;
+      --guide-bg: rgba(14, 147, 132, 0.1);
+      --target-color: #7F56D9;
+      --target-bg: rgba(127, 86, 217, 0.1);
+      --overlap-color: #B42318;
 
       /* 排版尺寸 */
       --sidebar-width: 324px;
@@ -68,8 +69,8 @@
       --radius-sm: 4px;
       --radius-md: 6px;
       --radius-lg: 10px;
-      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
-      --shadow-float: 0 10px 28px rgba(15, 23, 42, 0.12), 0 2px 6px rgba(15, 23, 42, 0.06);
+      --shadow-card: 0 1px 2px rgba(15, 36, 62, 0.05);
+      --shadow-float: 0 10px 28px rgba(15, 36, 62, 0.14), 0 2px 6px rgba(15, 36, 62, 0.06);
 
       --font-sans: "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", -apple-system, BlinkMacSystemFont, sans-serif;
       --font-mono: "SF Mono", "JetBrains Mono", "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -77,56 +78,56 @@
 
     [data-theme="dark"] {
       color-scheme: dark;
-      /* 石墨灰中性深色系（提高層次對比與文字可讀性，避免深藍黑造成的視線混濁） */
-      --bg-canvas: #161920;
-      --bg-surface: #1E232D;
-      --bg-subtle: #262C38;
-      --bg-header: #212733;
-      --group-row-bg: #2B3342;
-      --group-sidebar-bg: #313A4B;
-      --group-border-top: #5B677E;
-      --border-hair: #303847;
-      --border-strong: #475266;
-      --text-primary: #F3F4F6;
-      --text-secondary: #C6CFDD;
-      --text-muted: #96A3B8;
+      /* 風格 D：Oceanic Harbor 深色模式（Midnight Harbor — 透亮深港灰藍，高對比低疲勞） */
+      --bg-canvas: #131A22;
+      --bg-surface: #1B2430;
+      --bg-subtle: #222D3C;
+      --bg-header: #17202B;
+      --group-row-bg: #253242;
+      --group-sidebar-bg: #2A384A;
+      --group-border-top: #506682;
+      --border-hair: #2A3646;
+      --border-strong: #3E5066;
+      --text-primary: #F0F6FC;
+      --text-secondary: #C4D2E0;
+      --text-muted: #93A7BF;
 
-      --core-accent: #60A5FA;
-      --core-accent-bright: #93C5FD;
-      --core-grad: #2563EB;
-      --core-row-bg: rgba(59, 130, 246, 0.13);
-      --core-row-bg-hover: rgba(59, 130, 246, 0.21);
-      --core-border: rgba(96, 165, 250, 0.45);
-      --core-shadow: 0 1px 8px rgba(37, 99, 235, 0.32);
+      --core-accent: #38BDF8;
+      --core-accent-bright: #7DD3FC;
+      --core-grad: #0284C7;
+      --core-row-bg: rgba(56, 189, 248, 0.11);
+      --core-row-bg-hover: rgba(56, 189, 248, 0.19);
+      --core-border: rgba(56, 189, 248, 0.42);
+      --core-shadow: 0 1px 8px rgba(2, 132, 199, 0.35);
 
-      --adj-accent: #38BDF8;
-      --adj-bar: #3B739E;
+      --adj-accent: #2DD4BF;
+      --adj-bar: #2F6F8F;
 
-      --ext-bar: #5A667A;
-      --ext-bar-hover: #6E7D94;
-      --ext-row-hover: rgba(255, 255, 255, 0.045);
+      --ext-bar: #54687E;
+      --ext-bar-hover: #677D96;
+      --ext-row-hover: rgba(148, 179, 214, 0.06);
 
-      --phase-req: #2E7D62;
-      --phase-dev: #445E84;
-      --phase-sit: #5C6D85;
-      --phase-uatq: #B88224;
-      --phase-uatr: #4C8872;
-      --phase-deploy: #3B4963;
-      --phase-ext-test: #4F759B;
-      --phase-closed: #6E7E94;
+      --phase-req: #27806A;
+      --phase-dev: #34557D;
+      --phase-sit: #556B84;
+      --phase-uatq: #BD8426;
+      --phase-uatr: #3E8A77;
+      --phase-deploy: #274469;
+      --phase-ext-test: #3B6C99;
+      --phase-closed: #647B94;
 
-      --ghost-bg: rgba(148, 163, 184, 0.16);
-      --ghost-border: #94A3B8;
-      --today-color: #F87171;
+      --ghost-bg: rgba(148, 179, 214, 0.15);
+      --ghost-border: #8BA2BC;
+      --today-color: #F97066;
       --guide-color: #2DD4BF;
-      --guide-bg: rgba(45, 212, 191, 0.16);
-      --target-color: #C084FC;
-      --target-bg: rgba(192, 132, 252, 0.16);
-      --warn-color: #FCA5A5;
-      --warn-bg: rgba(239, 68, 68, 0.16);
-      --warn-border: rgba(248, 113, 113, 0.38);
-      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
-      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.52);
+      --guide-bg: rgba(45, 212, 191, 0.15);
+      --target-color: #B692F6;
+      --target-bg: rgba(182, 146, 246, 0.16);
+      --warn-color: #FDA29B;
+      --warn-bg: rgba(240, 68, 56, 0.15);
+      --warn-border: rgba(249, 112, 102, 0.38);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.32);
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.54);
     }
 
     * {
@@ -1040,7 +1041,7 @@
     }
 
     [data-theme="dark"] .today-badge {
-      background: #DC2626;
+      background: #D92D20;
       color: #FFFFFF;
     }
 
@@ -1089,7 +1090,7 @@
     }
 
     [data-theme="dark"] .guide-handle {
-      background: #0F766E;
+      background: #0E7469;
       color: #FFFFFF;
       border: 1px solid #2DD4BF;
     }
@@ -1187,7 +1188,7 @@
     [data-theme="dark"] .target-pick-preview-label,
     [data-theme="dark"] .btn-pin-target:hover,
     [data-theme="dark"] .btn-pin-target.active {
-      background: #7E22CE;
+      background: #6941C6;
       color: #FFFFFF;
     }
 
@@ -1399,7 +1400,7 @@
       min-width: var(--sidebar-width);
       padding: 8px 14px 8px 12px;
       background: var(--group-sidebar-bg);
-      border-left: 3px solid #334155;
+      border-left: 3px solid #1E3A5F;
       border-right: 1px solid var(--border-strong);
       display: flex;
       align-items: center;
@@ -1413,7 +1414,7 @@
     }
 
     [data-theme="dark"] .group-sidebar {
-      border-left-color: #64748B;
+      border-left-color: #4B6B8F;
     }
 
     [data-theme="dark"] .group-sidebar:hover {
@@ -1457,37 +1458,37 @@
       color: #FFF;
       padding: 2px 7px;
       border-radius: 4px;
-      background: #334155;
+      background: #1E3A5F;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
     .group-code.batch-34 {
-      background: #64748B;
+      background: #566E8A;
     }
 
     .group-code.batch-app {
-      background: #0F766E;
+      background: #0E7469;
     }
 
     .group-code.batch-shs {
-      background: #4F46E5;
+      background: #4338CA;
     }
 
     .group-code.batch-global {
-      background: #1E293B;
+      background: #0F243E;
     }
 
     [data-theme="dark"] .group-code {
-      background: #475569;
+      background: #34557D;
     }
 
     [data-theme="dark"] .group-code.batch-34 {
-      background: #64748B;
+      background: #556B84;
     }
 
     [data-theme="dark"] .group-code.batch-global {
-      background: #4B5563;
+      background: #3B4D63;
       border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
@@ -2378,14 +2379,14 @@
       <div class="toolbar-row">
         <div class="filter-group">
           <span class="filter-label">批次：</span>
-          <span class="chip active" data-batch="3-1"><span class="chip-dot" style="background:#334155"></span>3-1 保障總覽</span>
-          <span class="chip active" data-batch="3-2"><span class="chip-dot" style="background:#1D4ED8"></span>3-2 ILP契變/RECON</span>
-          <span class="chip active" data-batch="3-3"><span class="chip-dot" style="background:#475569"></span>3-3 SSO/外溢/會員</span>
-          <span class="chip active" data-batch="shs"><span class="chip-dot" style="background:#4F46E5"></span>SHS 新外溢系統</span>
-          <span class="chip active" data-batch="3-4"><span class="chip-dot" style="background:#64748B"></span>3-4 雙因子等13項</span>
-          <span class="chip active" data-batch="app-1"><span class="chip-dot" style="background:#0F766E"></span>APP-I 第一階段</span>
-          <span class="chip active" data-batch="app-2"><span class="chip-dot" style="background:#0E7490"></span>APP-II 第二階段</span>
-          <span class="chip active" data-batch="global"><span class="chip-dot" style="background:#0F172A"></span>全專案整合上線</span>
+          <span class="chip active" data-batch="3-1"><span class="chip-dot" style="background:#1E3A5F"></span>3-1 保障總覽</span>
+          <span class="chip active" data-batch="3-2"><span class="chip-dot" style="background:#0F5298"></span>3-2 ILP契變/RECON</span>
+          <span class="chip active" data-batch="3-3"><span class="chip-dot" style="background:#3A6B9C"></span>3-3 SSO/外溢/會員</span>
+          <span class="chip active" data-batch="shs"><span class="chip-dot" style="background:#4338CA"></span>SHS 新外溢系統</span>
+          <span class="chip active" data-batch="3-4"><span class="chip-dot" style="background:#566E8A"></span>3-4 雙因子等13項</span>
+          <span class="chip active" data-batch="app-1"><span class="chip-dot" style="background:#0E7469"></span>APP-I 第一階段</span>
+          <span class="chip active" data-batch="app-2"><span class="chip-dot" style="background:#0284C7"></span>APP-II 第二階段</span>
+          <span class="chip active" data-batch="global"><span class="chip-dot" style="background:#0F243E"></span>全專案整合上線</span>
         </div>
 
         <div class="filter-group">
