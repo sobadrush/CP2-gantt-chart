@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant" data-theme="dark">
+<html lang="zh-Hant" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -77,52 +77,56 @@
 
     [data-theme="dark"] {
       color-scheme: dark;
-      --bg-canvas: #0B0F17;
-      --bg-surface: #111827;
-      --bg-subtle: #1A2232;
-      --bg-header: #0F1623;
-      --group-row-bg: #1F2A3C;
-      --group-sidebar-bg: #243146;
-      --group-border-top: #475569;
-      --border-hair: #1F2937;
-      --border-strong: #334155;
-      --text-primary: #F1F5F9;
-      --text-secondary: #94A3B8;
-      --text-muted: #64748B;
+      /* 石墨灰中性深色系（提高層次對比與文字可讀性，避免深藍黑造成的視線混濁） */
+      --bg-canvas: #161920;
+      --bg-surface: #1E232D;
+      --bg-subtle: #262C38;
+      --bg-header: #212733;
+      --group-row-bg: #2B3342;
+      --group-sidebar-bg: #313A4B;
+      --group-border-top: #5B677E;
+      --border-hair: #303847;
+      --border-strong: #475266;
+      --text-primary: #F3F4F6;
+      --text-secondary: #C6CFDD;
+      --text-muted: #96A3B8;
 
-      --core-accent: #3B82F6;
-      --core-accent-bright: #60A5FA;
+      --core-accent: #60A5FA;
+      --core-accent-bright: #93C5FD;
       --core-grad: #2563EB;
-      --core-row-bg: rgba(59, 130, 246, 0.1);
-      --core-row-bg-hover: rgba(59, 130, 246, 0.16);
-      --core-border: rgba(59, 130, 246, 0.38);
-      --core-shadow: 0 1px 8px rgba(37, 99, 235, 0.35);
+      --core-row-bg: rgba(59, 130, 246, 0.13);
+      --core-row-bg-hover: rgba(59, 130, 246, 0.21);
+      --core-border: rgba(96, 165, 250, 0.45);
+      --core-shadow: 0 1px 8px rgba(37, 99, 235, 0.32);
 
       --adj-accent: #38BDF8;
-      --adj-bar: #3E6080;
+      --adj-bar: #3B739E;
 
-      --ext-bar: #475569;
-      --ext-bar-hover: #5B6B82;
-      --ext-row-hover: rgba(148, 163, 184, 0.06);
+      --ext-bar: #5A667A;
+      --ext-bar-hover: #6E7D94;
+      --ext-row-hover: rgba(255, 255, 255, 0.045);
 
-      --phase-req: #557360;
-      --phase-dev: #334155;
-      --phase-sit: #4B5563;
-      --phase-uatq: #A6863E;
-      --phase-uatr: #688272;
+      --phase-req: #2E7D62;
+      --phase-dev: #445E84;
+      --phase-sit: #5C6D85;
+      --phase-uatq: #B88224;
+      --phase-uatr: #4C8872;
+      --phase-deploy: #3B4963;
+      --phase-ext-test: #4F759B;
+      --phase-closed: #6E7E94;
 
-      --ghost-bg: rgba(148, 163, 184, 0.12);
-      --ghost-border: #64748B;
-      --today-color: #EF4444;
-      --guide-color: #14B8A6;
-      --guide-bg: rgba(20, 184, 166, 0.16);
-      --target-color: #A855F7;
-      --target-bg: rgba(168, 85, 247, 0.16);
-      --warn-color: #F87171;
-      --warn-bg: rgba(239, 68, 68, 0.12);
-      --warn-border: rgba(239, 68, 68, 0.3);
-      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.35);
-      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.55);
+      --ghost-bg: rgba(148, 163, 184, 0.16);
+      --ghost-border: #94A3B8;
+      --today-color: #F87171;
+      --guide-color: #2DD4BF;
+      --guide-bg: rgba(45, 212, 191, 0.16);
+      --target-color: #C084FC;
+      --target-bg: rgba(192, 132, 252, 0.16);
+      --warn-color: #FCA5A5;
+      --warn-bg: rgba(239, 68, 68, 0.16);
+      --warn-border: rgba(248, 113, 113, 0.38);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-float: 0 14px 36px rgba(0, 0, 0, 0.52);
     }
 
     * {
@@ -212,7 +216,7 @@
     }
 
     .brand-meta a {
-      color: var(--phase-dev);
+      color: var(--core-accent);
       text-decoration: none;
     }
     .brand-meta a:hover {
@@ -557,7 +561,7 @@
     .focus-pill.warn {
       background: var(--warn-bg);
       color: var(--warn-color);
-      border-color: rgba(201, 42, 42, 0.35);
+      border-color: var(--warn-border);
     }
 
     .focus-timeline-list {
@@ -700,6 +704,10 @@
       background: #334155;
     }
 
+    [data-theme="dark"] .legend-swatch.diamond {
+      background: #CBD5E1;
+    }
+
     .legend-swatch.today {
       width: 2px;
       height: 13px;
@@ -833,6 +841,13 @@
       background: var(--bg-header);
     }
 
+    /* 今日線與綠色對齊線專用頂部標記列（置於年份列上方） */
+    .marker-row {
+      position: relative;
+      border-bottom: 1px solid var(--border-hair);
+      background: var(--bg-header);
+    }
+
     .year-row {
       position: relative;
       height: 24px;
@@ -881,17 +896,15 @@
       border-right: 1px solid var(--border-hair);
     }
 
-    .guide-row {
-      position: relative;
-      height: 24px;
-      border-top: 1px solid var(--border-hair);
-      background: var(--bg-header);
-    }
-
     .month-cell.is-current-month {
       background: rgba(224, 49, 49, 0.08);
       color: var(--today-color);
       font-weight: 700;
+    }
+
+    [data-theme="dark"] .month-cell.is-current-month {
+      background: rgba(248, 113, 113, 0.14);
+      color: #FCA5A5;
     }
 
     /* ==================== 甘特圖列結構 ==================== */
@@ -1012,7 +1025,7 @@
 
     .today-badge {
       position: absolute;
-      top: 3px;
+      top: 2px;
       left: 50%;
       transform: translateX(-50%);
       background: var(--today-color);
@@ -1020,10 +1033,15 @@
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 600;
-      padding: 2px 6px;
+      padding: 1.5px 6px;
       border-radius: 4px;
       white-space: nowrap;
       z-index: 28;
+    }
+
+    [data-theme="dark"] .today-badge {
+      background: #DC2626;
+      color: #FFFFFF;
     }
 
     .today-header-marker {
@@ -1057,7 +1075,7 @@
       font-family: var(--font-mono);
       font-size: 10px;
       font-weight: 600;
-      padding: 2px 7px;
+      padding: 1.5px 7px;
       border-radius: 4px;
       white-space: nowrap;
       cursor: ew-resize;
@@ -1068,6 +1086,12 @@
       align-items: center;
       gap: 4px;
       z-index: 31;
+    }
+
+    [data-theme="dark"] .guide-handle {
+      background: #0F766E;
+      color: #FFFFFF;
+      border: 1px solid #2DD4BF;
     }
 
     .guide-handle:hover,
@@ -1157,6 +1181,14 @@
       text-overflow: ellipsis;
       user-select: none;
       z-index: 33;
+    }
+
+    [data-theme="dark"] .masa-target-flag,
+    [data-theme="dark"] .target-pick-preview-label,
+    [data-theme="dark"] .btn-pin-target:hover,
+    [data-theme="dark"] .btn-pin-target.active {
+      background: #7E22CE;
+      color: #FFFFFF;
     }
 
     .masa-target-flag:active {
@@ -1380,8 +1412,12 @@
       filter: brightness(0.97);
     }
 
+    [data-theme="dark"] .group-sidebar {
+      border-left-color: #64748B;
+    }
+
     [data-theme="dark"] .group-sidebar:hover {
-      filter: brightness(1.12);
+      filter: brightness(1.1);
     }
 
     .chevron {
@@ -1440,6 +1476,19 @@
 
     .group-code.batch-global {
       background: #1E293B;
+    }
+
+    [data-theme="dark"] .group-code {
+      background: #475569;
+    }
+
+    [data-theme="dark"] .group-code.batch-34 {
+      background: #64748B;
+    }
+
+    [data-theme="dark"] .group-code.batch-global {
+      background: #4B5563;
+      border: 1px solid rgba(255, 255, 255, 0.16);
     }
 
     .group-name {
@@ -1524,14 +1573,16 @@
     }
 
     [data-theme="dark"] .pmo-sub-band {
-      background: repeating-linear-gradient(
+      background-color: rgba(18, 22, 29, 0.55);
+      background-image: repeating-linear-gradient(
         -45deg,
-        rgba(255, 255, 255, 0.15),
-        rgba(255, 255, 255, 0.15) 4px,
-        rgba(255, 255, 255, 0.04) 4px,
-        rgba(255, 255, 255, 0.04) 8px
+        rgba(255, 255, 255, 0.12),
+        rgba(255, 255, 255, 0.12) 4px,
+        rgba(255, 255, 255, 0.02) 4px,
+        rgba(255, 255, 255, 0.02) 8px
       );
-      border-color: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: var(--text-primary);
     }
 
     /* ==================== 細部模組任務列 ==================== */
@@ -1824,6 +1875,10 @@
       flex-shrink: 0;
     }
 
+    [data-theme="dark"] .milestone-diamond {
+      background: #CBD5E1;
+    }
+
     .milestone-diamond.ms-go-live {
       background: var(--core-accent);
       width: 13px;
@@ -1858,6 +1913,12 @@
       border-right: 1px dashed rgba(100, 116, 139, 0.28);
       pointer-events: none;
       z-index: 2;
+    }
+
+    [data-theme="dark"] .dev-window-backdrop {
+      background: rgba(148, 163, 184, 0.055);
+      border-left-color: rgba(148, 163, 184, 0.35);
+      border-right-color: rgba(148, 163, 184, 0.35);
     }
 
     /* ==================== 浮動 Tooltip ==================== */
@@ -2308,9 +2369,9 @@
             <button data-zoom="normal" class="active">標準</button>
             <button data-zoom="detail">細部</button>
           </div>
-          <button id="btnToggleAll" class="btn">全部收合</button>
+          <button id="btnToggleAll" class="btn">全部展開</button>
           <button id="btnScrollToday" class="btn">捲至今日</button>
-          <button id="btnTheme" class="btn" title="切換亮色／深色主題">亮色模式</button>
+          <button id="btnTheme" class="btn" title="切換亮色／深色主題">深色模式</button>
         </div>
       </div>
 
@@ -3036,7 +3097,7 @@
       pickTargetMode: false,
       showGuide: true,
       activeBatches: new Set(['3-1', '3-2', '3-3', 'shs', '3-4', 'app-1', 'app-2', 'global']),
-      collapsedBatches: new Set(),
+      collapsedBatches: new Set(BATCHES.map(b => b.id)),
       search: '',
       today: detectedToday,
       guideDate: '2026-12-16',
@@ -3547,7 +3608,12 @@
         });
       }
 
-      const guideRowTop = targetRowHeight + 24 + 36;
+      // 將今日線與綠色對齊線置於年份列上方，並在同一天／鄰近時自動錯層避免重疊
+      const hasToday = todayX >= 0 && todayX <= trackWidth;
+      const hasGuide = state.showGuide && guideX >= 0 && guideX <= trackWidth;
+      const markerRowHeight = (hasToday && hasGuide) ? 46 : ((hasToday || state.showGuide) ? 24 : 0);
+      const todayTopInHeader = targetRowHeight;
+      const guideTopInHeader = targetRowHeight + (hasToday ? 22 : 0);
 
       headerScroll.innerHTML = `
         <div class="gantt-header" style="width:${totalWidth}">
@@ -3557,18 +3623,18 @@
           </div>
           <div class="timeline-header" id="timelineHeader" style="width:${trackWidth}px">
             ${targetRowHeight > 0 ? `<div class="target-row" style="height:${targetRowHeight}px"></div>` : ''}
+            ${markerRowHeight > 0 ? `<div class="marker-row" style="height:${markerRowHeight}px"></div>` : ''}
             <div class="year-row">${yearsHtml}</div>
             <div class="month-row" id="monthRow" title="點擊此處可將對齊線移至該日期">${monthsHtml}${holidayHeaderHtml}</div>
-            ${state.showGuide ? `<div class="guide-row"></div>` : ''}
             ${masaTargetHeaderHtml}
-            ${todayX >= 0 && todayX <= trackWidth ? `
-              <div class="today-header-marker" style="left:${todayX}px;top:${targetRowHeight}px">
+            ${hasToday ? `
+              <div class="today-header-marker" style="left:${todayX}px;top:${todayTopInHeader}px">
                 <span class="today-badge">今日 ${formatShortDate(state.today)}</span>
               </div>
             ` : ''}
-            ${state.showGuide && guideX >= 0 && guideX <= trackWidth ? `
-              <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px;top:${targetRowHeight}px">
-                <span class="guide-handle" id="guideHandle" style="top:${guideRowTop - targetRowHeight + 2}px" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
+            ${hasGuide ? `
+              <div class="guide-header-marker" id="guideHeaderMarker" style="left:${guideX}px;top:${guideTopInHeader}px">
+                <span class="guide-handle" id="guideHandle" title="左右拖曳以對齊各模組時間">⇄ ${formatShortDate(state.guideDate)} (${getWeekdayZh(state.guideDate)})</span>
               </div>
             ` : ''}
           </div>
@@ -4929,6 +4995,7 @@
     document.getElementById('todayInput').value = state.today;
     document.getElementById('guideInput').value = state.guideDate;
     updateMasaTargetButtonCount();
+    updateToggleAllBtn();
     renderFocusPanel();
     renderSummaryCards();
     renderGantt();
