@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T10:40:00+08:00",
+  "updatedAt": "2026-12-23T11:05:57+08:00",
   "targets": [
     {
       "id": "def-authn-cesidp",
@@ -21,10 +21,34 @@
     {
       "id": "def-notif-mock",
       "title": "通知中心 mock API 可接",
-      "date": "2026-12-22",
+      "date": "2026-12-17",
       "endDate": "",
       "batch": "3-3",
       "note": "CP2-MASA 團隊預設目標時間點"
+    },
+    {
+      "id": "mt-1797995029356-1co7",
+      "title": "通知中心與invite後台整合",
+      "date": "2027-01-04",
+      "endDate": "",
+      "batch": "3-3",
+      "note": "Ken, Cow"
+    },
+    {
+      "id": "mt-1797995067843-5lbl",
+      "title": "提供通知中心+手動通知 spec",
+      "date": "2027-01-08",
+      "endDate": "",
+      "batch": "3-3",
+      "note": "Ken"
+    },
+    {
+      "id": "mt-1797995116543-5euv",
+      "title": "通知中心與CP2前台可試串",
+      "date": "2027-01-15",
+      "endDate": "",
+      "batch": "3-3",
+      "note": "Ken, Atom"
     }
   ]
 }
