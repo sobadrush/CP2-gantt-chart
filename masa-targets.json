@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T11:05:57+08:00",
+  "updatedAt": "2026-12-23T11:17:41+08:00",
   "targets": [
     {
       "id": "def-authn-cesidp",
@@ -16,14 +16,6 @@
       "date": "2026-12-16",
       "endDate": "",
       "batch": "3-2",
-      "note": "CP2-MASA 團隊預設目標時間點"
-    },
-    {
-      "id": "def-notif-mock",
-      "title": "通知中心 mock API 可接",
-      "date": "2026-12-17",
-      "endDate": "",
-      "batch": "3-3",
       "note": "CP2-MASA 團隊預設目標時間點"
     },
     {
