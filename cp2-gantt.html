@@ -1377,6 +1377,98 @@
       flex-shrink: 0;
     }
 
+    .target-sync-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      font-size: 11.5px;
+    }
+
+    .target-sync-bar.is-dirty {
+      border-color: var(--target-color);
+      background: var(--target-bg);
+    }
+
+    .target-sync-status {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-secondary);
+      min-width: 0;
+      flex: 1;
+    }
+
+    .target-sync-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16A34A;
+      flex-shrink: 0;
+    }
+
+    .target-sync-bar.is-dirty .target-sync-dot {
+      background: var(--target-color);
+    }
+
+    .target-sync-bar.is-offline .target-sync-dot {
+      background: #D97706;
+    }
+
+    .target-sync-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .target-pat-panel {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px dashed var(--border-strong);
+      background: var(--bg-header);
+      font-size: 11.5px;
+      color: var(--text-secondary);
+    }
+
+    .target-pat-panel.open {
+      display: block;
+    }
+
+    .target-pat-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .target-pat-row input {
+      flex: 1;
+      min-width: 220px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      outline: none;
+    }
+
+    .target-pat-row input:focus {
+      border-color: var(--target-color);
+    }
+
     /* 批次群組標題列（與細部內容列明確拉開視覺層級） */
     .gantt-group-header {
       display: flex;
@@ -2537,13 +2629,14 @@
 
   <!-- CP2-MASA 團隊目標時間點管理 Modal -->
   <div class="modal-backdrop" id="masaTargetModal" role="dialog" aria-modal="true" aria-labelledby="masaTargetModalTitle">
-    <div class="modal-dialog" style="width:min(860px, 100%)">
+    <div class="modal-dialog" style="width:min(880px, 100%)">
       <div class="modal-header">
         <div class="modal-title-wrap">
           <h3 id="masaTargetModalTitle">CP2-MASA 團隊目標時間點</h3>
-          <p>標記並追蹤專屬 CP2-MASA 團隊的內部里程碑或交付目標（自動儲存於本機瀏覽器）</p>
+          <p>全體同仁共用 <code>masa-targets.json</code>；編輯或拖曳後請點「發布同步給團隊」寫回 GitHub，未發布變更僅供本次預覽</p>
         </div>
         <div class="modal-header-actions">
+          <button id="btnCopyTargetsJson" class="btn" title="複製 masa-targets.json 內容，可手動貼上至 GitHub 更新">複製 JSON</button>
           <button id="btnExportTargets" class="btn">匯出 JSON</button>
           <button id="btnImportTargets" class="btn">匯入 JSON</button>
           <input type="file" id="importTargetsFile" accept=".json" style="display:none" />
@@ -2551,6 +2644,30 @@
         </div>
       </div>
       <div class="modal-body">
+        <div class="target-sync-bar" id="targetSyncBar">
+          <div class="target-sync-status">
+            <span class="target-sync-dot"></span>
+            <span id="targetSyncStatus">正在同步團隊共享檔 masa-targets.json...</span>
+          </div>
+          <div class="target-sync-actions">
+            <button type="button" id="btnReloadRemoteTargets" class="btn" style="height:27px;font-size:11.5px" title="重新讀取遠端最新 masa-targets.json（會捨棄未發布的本機編輯）">重新同步</button>
+            <button type="button" id="btnTogglePatPanel" class="btn" style="height:27px;font-size:11.5px" title="設定僅存於管理員本機瀏覽器的 GitHub Token，以便一鍵發布">發布設定</button>
+            <button type="button" id="btnPublishTargets" class="btn btn-core" style="height:27px;font-size:11.5px;background:var(--target-color);border-color:var(--target-color);color:#FFF">發布同步給團隊</button>
+          </div>
+        </div>
+        <div class="target-pat-panel" id="targetPatPanel">
+          <div>
+            <strong>管理員一鍵發布設定（僅存於你的瀏覽器，不進程式碼）：</strong>
+            請於 GitHub 建立 <code>Fine-grained PAT</code>，僅勾選 <code>sobadrush/CP2-gantt-chart</code> 的 <code>Contents: Read and write</code> 權限。
+            若不使用 Token，亦可按上方「複製 JSON」後直接前往
+            <a href="https://github.com/sobadrush/CP2-gantt-chart/edit/main/masa-targets.json" target="_blank" rel="noopener noreferrer" style="color:var(--core-accent);font-weight:600">GitHub 線上編輯 masa-targets.json</a>。
+          </div>
+          <div class="target-pat-row">
+            <input type="password" id="githubPatInput" placeholder="貼上 github_pat_...（僅存於此瀏覽器 localStorage）" autocomplete="off" />
+            <button type="button" id="btnSaveGithubPat" class="btn" style="height:30px">儲存 Token</button>
+            <button type="button" id="btnClearGithubPat" class="btn" style="height:30px;color:var(--warn-color)">清除 Token</button>
+          </div>
+        </div>
         <form class="target-form" id="masaTargetForm">
           <input type="hidden" id="targetEditId" value="" />
           <label class="target-field">
@@ -4240,11 +4357,14 @@
     });
 
     // =========================================================================
-    // 7.6 CP2-MASA 團隊目標時間點管理（內建預設 + localStorage 持久化）
+    // 7.6 CP2-MASA 團隊目標時間點管理（團隊共享 masa-targets.json + GitHub 一鍵發布）
     // =========================================================================
-    const MASA_TARGET_STORAGE_KEY = 'cp2_masa_team_targets_v1';
-    const MASA_TARGET_DELETED_DEFAULTS_KEY = 'cp2_masa_deleted_defaults_v1';
+    const MASA_TARGETS_REPO = 'sobadrush/CP2-gantt-chart';
+    const MASA_TARGETS_BRANCH = 'main';
+    const MASA_TARGETS_PATH = 'masa-targets.json';
+    const MASA_GITHUB_PAT_KEY = 'cp2_masa_github_pat_v1';
 
+    // 離線（file://）或遠端尚在載入時的內建備份，與 masa-targets.json 保持一致
     const DEFAULT_MASA_TARGETS = [
       { id: 'def-authn-cesidp', title: 'AuthN+CESIDP串接完成', date: '2026-12-16', endDate: '', batch: '3-3', note: 'CP2-MASA 團隊預設目標時間點' },
       { id: 'def-32-api', title: '3-2 API 開發完成', date: '2026-12-16', endDate: '', batch: '3-2', note: 'CP2-MASA 團隊預設目標時間點' },
@@ -4259,68 +4379,286 @@
         .replace(/"/g, '&quot;');
     }
 
-    function getDeletedDefaultIds() {
+    function utf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let binary = '';
+      bytes.forEach(b => { binary += String.fromCharCode(b); });
+      return btoa(binary);
+    }
+
+    function base64ToUtf8(b64) {
+      const binary = atob(String(b64 || '').replace(/\s+/g, ''));
+      const bytes = Uint8Array.from(binary, c => c.charCodeAt(0));
+      return new TextDecoder().decode(bytes);
+    }
+
+    function getSavedGithubPat() {
       try {
-        const raw = localStorage.getItem(MASA_TARGET_DELETED_DEFAULTS_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return new Set(Array.isArray(arr) ? arr : []);
+        return (localStorage.getItem(MASA_GITHUB_PAT_KEY) || '').trim();
       } catch {
-        return new Set();
+        return '';
       }
     }
 
-    function markDefaultTargetDeleted(id) {
-      try {
-        const set = getDeletedDefaultIds();
-        set.add(id);
-        localStorage.setItem(MASA_TARGET_DELETED_DEFAULTS_KEY, JSON.stringify([...set]));
-      } catch {
-        // 忽略受限環境錯誤
-      }
-    }
-
-    function loadMasaTargets() {
-      try {
-        const deletedIds = getDeletedDefaultIds();
-        const raw = localStorage.getItem(MASA_TARGET_STORAGE_KEY);
-        const stored = raw ? JSON.parse(raw) : [];
-        const validStored = Array.isArray(stored)
-          ? stored.filter(item => item && item.id && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
-              .map(item => ({
-                ...item,
-                endDate: item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) && parseUTC(item.endDate) >= parseUTC(item.date)
-                  ? item.endDate
-                  : ''
-              }))
-          : [];
-
-        // 合併內建預設目標（避免與使用者既有同名稱+同日期項目重複）
-        const merged = [...validStored];
-        DEFAULT_MASA_TARGETS.forEach(def => {
-          if (deletedIds.has(def.id)) return;
-          const exists = merged.some(item => item.id === def.id || (item.title === def.title && item.date === def.date));
-          if (!exists) merged.push({ ...def });
+    function normalizeMasaTargetsPayload(parsed) {
+      const list = Array.isArray(parsed) ? parsed : (parsed && Array.isArray(parsed.targets) ? parsed.targets : null);
+      if (!list) return null;
+      return list
+        .filter(item => item && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
+        .map((item, idx) => {
+          const cleanDate = clampDateStr(item.date);
+          const cleanEnd = item.endDate && /^\d{4}-\d{2}-\d{2}$/.test(item.endDate) && parseUTC(item.endDate) > parseUTC(cleanDate)
+            ? clampDateStr(item.endDate)
+            : '';
+          return {
+            id: item.id || ('mt-' + Date.now() + '-' + idx),
+            title: String(item.title).slice(0, 40),
+            date: cleanDate,
+            endDate: cleanEnd,
+            batch: item.batch || 'CP2-MASA',
+            note: item.note ? String(item.note).slice(0, 120) : ''
+          };
         });
-        return merged;
-      } catch {
-        return DEFAULT_MASA_TARGETS.map(d => ({ ...d }));
+    }
+
+    function buildMasaTargetsFileJson(targets) {
+      const now = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      const offsetMin = -now.getTimezoneOffset();
+      const sign = offsetMin >= 0 ? '+' : '-';
+      const absMin = Math.abs(offsetMin);
+      const isoLocal = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}T${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}${sign}${pad(Math.floor(absMin / 60))}:${pad(absMin % 60)}`;
+      return JSON.stringify({
+        version: 1,
+        updatedAt: isoLocal,
+        targets: targets.map(t => ({
+          id: t.id,
+          title: t.title,
+          date: t.date,
+          endDate: t.endDate || '',
+          batch: t.batch || 'CP2-MASA',
+          note: t.note || ''
+        }))
+      }, null, 2) + '\n';
+    }
+
+    let masaTargets = DEFAULT_MASA_TARGETS.map(d => ({ ...d }));
+    let remoteTargetsSnapshot = JSON.stringify(masaTargets);
+    let remoteTargetsMeta = {
+      source: 'loading',
+      updatedAt: '',
+      message: '正在同步團隊共享檔 masa-targets.json...'
+    };
+
+    function hasUnsavedTargetChanges() {
+      return JSON.stringify(masaTargets) !== remoteTargetsSnapshot;
+    }
+
+    function formatSyncTime(iso) {
+      if (!iso) return '';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return iso;
+      const pad = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}/${pad(d.getMonth() + 1)}/${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+
+    function renderTargetSyncStatus() {
+      const bar = document.getElementById('targetSyncBar');
+      const statusEl = document.getElementById('targetSyncStatus');
+      const patBtn = document.getElementById('btnTogglePatPanel');
+      if (!bar || !statusEl) return;
+
+      const dirty = hasUnsavedTargetChanges();
+      bar.classList.toggle('is-dirty', dirty);
+      bar.classList.toggle('is-offline', !dirty && remoteTargetsMeta.source === 'offline');
+
+      if (patBtn) {
+        patBtn.textContent = getSavedGithubPat() ? '發布設定 ✓' : '發布設定';
+      }
+
+      if (dirty) {
+        statusEl.textContent = '目前有未發布的本機編輯（尚未同步給其他同仁）；確認後請點右側「發布同步給團隊」或「複製 JSON」。';
+        return;
+      }
+
+      if (remoteTargetsMeta.message) {
+        statusEl.textContent = remoteTargetsMeta.message;
+        return;
+      }
+
+      const timeStr = remoteTargetsMeta.updatedAt ? ` · 更新於 ${formatSyncTime(remoteTargetsMeta.updatedAt)}` : '';
+      if (remoteTargetsMeta.source === 'github-api') {
+        statusEl.textContent = `已從 GitHub 即時同步（${MASA_TARGETS_PATH}${timeStr}）`;
+      } else if (remoteTargetsMeta.source === 'same-origin') {
+        statusEl.textContent = `已同步團隊共享檔（${MASA_TARGETS_PATH}${timeStr}）`;
+      } else if (remoteTargetsMeta.source === 'offline') {
+        statusEl.textContent = '本機離線開啟（file://）：目前顯示內建備份；設定 GitHub Token 或於線上頁面開啟可自動同步。';
+      } else {
+        statusEl.textContent = '正在同步團隊共享檔 masa-targets.json...';
       }
     }
 
-    let masaTargets = loadMasaTargets();
+    async function syncRemoteMasaTargets({ preferApi = false, forceReplace = true } = {}) {
+      const pat = getSavedGithubPat();
+      const apiUrl = `https://api.github.com/repos/${MASA_TARGETS_REPO}/contents/${MASA_TARGETS_PATH}?ref=${MASA_TARGETS_BRANCH}`;
+      let parsed = null;
+      let source = 'offline';
+
+      // 管理員已設定 Token 時優先透過 GitHub API 讀取（避開 GitHub Pages 約 30 秒快取延遲）
+      if (pat || preferApi) {
+        try {
+          const headers = { Accept: 'application/vnd.github+json' };
+          if (pat) headers.Authorization = `Bearer ${pat}`;
+          const res = await fetch(`${apiUrl}&t=${Date.now()}`, { headers, cache: 'no-store' });
+          if (res.ok) {
+            const meta = await res.json();
+            if (meta && meta.content) {
+              parsed = JSON.parse(base64ToUtf8(meta.content));
+              source = 'github-api';
+            }
+          }
+        } catch {
+          // 失敗時自動降級至同源檔案讀取
+        }
+      }
+
+      // 一般同仁透過同源 ./masa-targets.json 讀取（無 GitHub API 速率限制，與網頁同網域不怕內網阻擋）
+      if (!parsed && location.protocol !== 'file:') {
+        try {
+          const res = await fetch(`./${MASA_TARGETS_PATH}?t=${Date.now()}`, { cache: 'no-store' });
+          if (res.ok) {
+            parsed = await res.json();
+            source = 'same-origin';
+          }
+        } catch {
+          // 保持離線備份
+        }
+      }
+
+      if (parsed) {
+        const normalized = normalizeMasaTargetsPayload(parsed);
+        if (normalized) {
+          remoteTargetsSnapshot = JSON.stringify(normalized);
+          remoteTargetsMeta = {
+            source,
+            updatedAt: (parsed && !Array.isArray(parsed) && parsed.updatedAt) ? parsed.updatedAt : '',
+            message: ''
+          };
+          if (forceReplace) {
+            masaTargets = normalized.map(t => ({ ...t }));
+          }
+          updateMasaTargetButtonCount();
+          renderTargetSyncStatus();
+          renderMasaTargetList();
+          renderGantt();
+          return true;
+        }
+      }
+
+      remoteTargetsMeta = {
+        source: 'offline',
+        updatedAt: '',
+        message: ''
+      };
+      renderTargetSyncStatus();
+      return false;
+    }
+
+    async function publishMasaTargetsToGitHub() {
+      const pat = getSavedGithubPat();
+      if (!pat) {
+        const panel = document.getElementById('targetPatPanel');
+        if (panel) panel.classList.add('open');
+        const input = document.getElementById('githubPatInput');
+        if (input) input.focus();
+        remoteTargetsMeta.message = '請先貼上 GitHub Fine-grained PAT 後再點「發布同步給團隊」，或改用「複製 JSON」手動貼至 GitHub。';
+        renderTargetSyncStatus();
+        return;
+      }
+
+      const btn = document.getElementById('btnPublishTargets');
+      const prevText = btn ? btn.textContent : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = '發布中...';
+      }
+
+      try {
+        const baseUrl = `https://api.github.com/repos/${MASA_TARGETS_REPO}/contents/${MASA_TARGETS_PATH}`;
+        const headers = {
+          Accept: 'application/vnd.github+json',
+          Authorization: `Bearer ${pat}`,
+          'Content-Type': 'application/json'
+        };
+
+        // 先取得遠端目前檔案的 sha（若檔案尚不存在則為首次建立）
+        let currentSha = undefined;
+        const getRes = await fetch(`${baseUrl}?ref=${MASA_TARGETS_BRANCH}&t=${Date.now()}`, { headers, cache: 'no-store' });
+        if (getRes.ok) {
+          const existing = await getRes.json();
+          currentSha = existing.sha;
+        } else if (getRes.status !== 404) {
+          const errText = await getRes.text();
+          throw new Error(`讀取遠端狀態失敗（HTTP ${getRes.status}）：${errText.slice(0, 120)}`);
+        }
+
+        const fileJson = buildMasaTargetsFileJson(masaTargets);
+        const parsedNow = JSON.parse(fileJson);
+        const body = {
+          message: `[docs](gantt): 更新 CP2-MASA 團隊目標時間點 (${state.today})`,
+          content: utf8ToBase64(fileJson),
+          branch: MASA_TARGETS_BRANCH
+        };
+        if (currentSha) body.sha = currentSha;
+
+        const putRes = await fetch(baseUrl, {
+          method: 'PUT',
+          headers,
+          body: JSON.stringify(body)
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json().catch(() => ({}));
+          const detail = errData.message || `HTTP ${putRes.status}`;
+          if (putRes.status === 401 || putRes.status === 403) {
+            throw new Error(`Token 權限不足或已失效（${detail}），請確認具備 ${MASA_TARGETS_REPO} 的 Contents: Read and write 權限`);
+          }
+          if (putRes.status === 409) {
+            throw new Error('遠端檔案已被其他人更新，請先點「重新同步」取得最新版再修改發布');
+          }
+          throw new Error(`發布失敗：${detail}`);
+        }
+
+        remoteTargetsSnapshot = JSON.stringify(masaTargets);
+        remoteTargetsMeta = {
+          source: 'github-api',
+          updatedAt: parsedNow.updatedAt,
+          message: `已成功發布至 GitHub（${formatSyncTime(parsedNow.updatedAt)}）！約 30~60 秒後全體同仁重整頁面即可看到最新目標線。`
+        };
+        updateMasaTargetButtonCount();
+        renderTargetSyncStatus();
+      } catch (err) {
+        alert(err && err.message ? err.message : '發布至 GitHub 失敗，請稍後再試。');
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = prevText || '發布同步給團隊';
+        }
+      }
+    }
 
     function saveMasaTargets() {
-      try {
-        localStorage.setItem(MASA_TARGET_STORAGE_KEY, JSON.stringify(masaTargets));
-      } catch {
-        // 忽略無痕/受限環境儲存錯誤
-      }
+      // 不再寫入 client 端 localStorage 覆蓋團隊資料；改為標記待發布並提示同步
+      remoteTargetsMeta.message = '';
       updateMasaTargetButtonCount();
+      renderTargetSyncStatus();
     }
 
     function updateMasaTargetButtonCount() {
       const btn = document.getElementById('btnMasaTargets');
-      if (btn) btn.textContent = `⚑ MASA 目標 (${masaTargets.length})`;
+      if (!btn) return;
+      const dirtySuffix = hasUnsavedTargetChanges() ? ' · 未發布' : '';
+      btn.textContent = `⚑ MASA 目標 (${masaTargets.length})${dirtySuffix}`;
     }
 
     function renderMasaTargetList() {
@@ -4383,9 +4721,6 @@
       listEl.querySelectorAll('[data-del-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.dataset.delTarget;
-          if (DEFAULT_MASA_TARGETS.some(d => d.id === targetId)) {
-            markDefaultTargetDeleted(targetId);
-          }
           masaTargets = masaTargets.filter(item => item.id !== targetId);
           saveMasaTargets();
           renderMasaTargetList();
@@ -4420,6 +4755,7 @@
     }
 
     function openMasaTargetModal(editId = null, prefillDate = null, prefillEndDate = null) {
+      renderTargetSyncStatus();
       renderMasaTargetList();
       if (editId) {
         fillMasaTargetForm(editId);
@@ -4796,12 +5132,79 @@
       renderGantt();
     });
 
+    document.getElementById('btnCopyTargetsJson').addEventListener('click', async function () {
+      const jsonText = buildMasaTargetsFileJson(masaTargets);
+      try {
+        await navigator.clipboard.writeText(jsonText);
+        const orig = this.textContent;
+        this.textContent = '已複製 ✓';
+        setTimeout(() => { this.textContent = orig; }, 1600);
+      } catch {
+        alert('無法自動寫入剪貼簿，請改用「匯出 JSON」。');
+      }
+    });
+
+    document.getElementById('btnReloadRemoteTargets').addEventListener('click', async function () {
+      if (hasUnsavedTargetChanges() && !confirm('重新同步將會捨棄目前尚未發布的本機編輯，確定要繼續嗎？')) {
+        return;
+      }
+      const orig = this.textContent;
+      this.disabled = true;
+      this.textContent = '同步中...';
+      await syncRemoteMasaTargets({ preferApi: !!getSavedGithubPat(), forceReplace: true });
+      this.disabled = false;
+      this.textContent = orig;
+    });
+
+    document.getElementById('btnTogglePatPanel').addEventListener('click', () => {
+      const panel = document.getElementById('targetPatPanel');
+      const input = document.getElementById('githubPatInput');
+      if (!panel) return;
+      panel.classList.toggle('open');
+      if (panel.classList.contains('open') && input) {
+        input.value = getSavedGithubPat();
+        input.focus();
+      }
+    });
+
+    document.getElementById('btnSaveGithubPat').addEventListener('click', () => {
+      const input = document.getElementById('githubPatInput');
+      const token = input ? input.value.trim() : '';
+      if (!token) {
+        alert('請先貼上有效的 GitHub Token。');
+        return;
+      }
+      try {
+        localStorage.setItem(MASA_GITHUB_PAT_KEY, token);
+      } catch {
+        alert('此瀏覽器環境無法儲存 Token（例如受限無痕模式）。');
+        return;
+      }
+      document.getElementById('targetPatPanel').classList.remove('open');
+      remoteTargetsMeta.message = '已儲存 GitHub Token（僅存於此瀏覽器）；現在可點擊「發布同步給團隊」。';
+      renderTargetSyncStatus();
+    });
+
+    document.getElementById('btnClearGithubPat').addEventListener('click', () => {
+      try {
+        localStorage.removeItem(MASA_GITHUB_PAT_KEY);
+      } catch {
+        // ignore
+      }
+      const input = document.getElementById('githubPatInput');
+      if (input) input.value = '';
+      remoteTargetsMeta.message = '已清除此瀏覽器中的 GitHub Token。';
+      renderTargetSyncStatus();
+    });
+
+    document.getElementById('btnPublishTargets').addEventListener('click', publishMasaTargetsToGitHub);
+
     document.getElementById('btnExportTargets').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(masaTargets, null, 2)], { type: 'application/json' });
+      const blob = new Blob([buildMasaTargetsFileJson(masaTargets)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `cp2-masa-targets-${state.today}.json`;
+      a.download = MASA_TARGETS_PATH;
       a.click();
       URL.revokeObjectURL(url);
     });
@@ -4816,16 +5219,9 @@
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = JSON.parse(reader.result);
-          if (!Array.isArray(imported)) throw new Error('Invalid format');
-          const valid = imported.filter(item => item && item.title && /^\d{4}-\d{2}-\d{2}$/.test(item.date))
-            .map(item => ({
-              id: item.id || ('mt-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6)),
-              title: String(item.title).slice(0, 40),
-              date: clampDateStr(item.date),
-              batch: item.batch || 'CP2-MASA',
-              note: item.note ? String(item.note).slice(0, 120) : ''
-            }));
+          const parsed = JSON.parse(reader.result);
+          const valid = normalizeMasaTargetsPayload(parsed);
+          if (!valid) throw new Error('Invalid format');
           masaTargets = valid;
           saveMasaTargets();
           renderMasaTargetList();
@@ -5000,6 +5396,7 @@
     renderFocusPanel();
     renderSummaryCards();
     renderGantt();
+    syncRemoteMasaTargets();
     // 初始將視角捲動至接近今日線的位置（同時保留 2026/8~9 起點可捲動查看）
     requestAnimationFrame(() => scrollToToday(false));
   </script>
