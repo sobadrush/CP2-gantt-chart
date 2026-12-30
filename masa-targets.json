@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-23T11:17:41+08:00",
+  "updatedAt": "2026-12-30T11:18:30+08:00",
   "targets": [
     {
       "id": "def-authn-cesidp",
@@ -41,6 +41,14 @@
       "endDate": "",
       "batch": "3-3",
       "note": "Ken, Atom"
+    },
+    {
+      "id": "mt-1798600705368-18hf",
+      "title": "外溢系統上Q",
+      "date": "2027-01-15",
+      "endDate": "",
+      "batch": "CP2-MASA",
+      "note": "把串D的code改掉 + 前端可串測"
     }
   ]
 }
